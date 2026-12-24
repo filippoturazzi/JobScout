@@ -1,0 +1,16 @@
+name: Idea or new job source
+description: Suggest a feature or a job board
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you need, and why?
+      description: English or Portuguese.
+    validations:
+      required: true
+  - type: input
+    id: api
+    attributes:
+      label: For a job source, the link to its public API documentation
+      description: JobScout only takes documented APIs, not scrapers.
