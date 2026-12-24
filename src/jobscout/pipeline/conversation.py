@@ -49,6 +49,7 @@ WORK_MODES = ("remote", "hybrid", "onsite")
 JUNIOR_EXCLUSIONS = ("senior", "sr", "lead", "staff", "principal")
 _JUNIOR_LEVELS = {"intern", "junior"}
 _UPPER_WORDS = {"ai", "ml", "llm", "qa", "ui", "ux", "bi", "sre", "nlp"}
+_SMALL_WORDS = {"de", "da", "do", "das", "dos", "e", "of", "and"}
 _TITLE_WORDS = 6
 _TITLE_LENGTH = 60
 
@@ -565,6 +566,8 @@ def widenings(c: Conversation) -> list[tuple[str, QuestionId, Answer]]:
 
 
 def _capitalise(word: str) -> str:
+    if word.lower() in _SMALL_WORDS:
+        return word.lower()
     return word.upper() if word.lower() in _UPPER_WORDS else word.capitalize()
 
 

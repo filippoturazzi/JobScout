@@ -265,5 +265,19 @@
   "showing_range": "{from}–{to} of {n} jobs",
   "mj_empty_dismissed": "Nothing dismissed.",
   "mj_empty_dismissed_hint": "Jobs you dismiss land here, out of the way.",
-  "mj_empty_find_hint": "Nothing in the titles or companies matches “{q}”."
+  "mj_empty_find_hint": "Nothing in the titles or companies matches “{q}”.",
+  "resume_attach": "Résumé",
+  "resume_remove": "Remove the résumé",
+  "resume_hint": "Contact details are removed before the AI reads it. A name or an address may slip through: take it out of the file if you prefer.",
+  "resume_placeholder": "Want to add something? E.g. remote, junior, Brazil",
+  "resume_open": "See the text that was sent",
+  "resume_sent_note": "This is the text the AI read, without the contact details that were found.",
+  "q_role_resume": "I read your résumé. Which job are you looking for?",
+  "type_role": "Type another role",
+  "resume_unsupported": "I can't read this type of file. Use PDF, Word (.docx), .odt, .rtf, .txt or .md.",
+  "resume_old_doc": "This is an old Word file (.doc). Save it as .docx or PDF and attach it again.",
+  "resume_too_large": "The file is over 5 MB. Export a smaller version and attach it again.",
+  "resume_protected": "The file has a password. Save a copy without it and attach it again.",
+  "resume_unreadable": "I couldn't open this file. It may be damaged: export it again.",
+  "resume_no_text": "I couldn't read any text. If it is a scan, export the résumé as PDF from Word or Google Docs."
 }

@@ -219,3 +219,7 @@ def test_the_file_name_is_only_a_name(session, user_id):
     for given, kept in (("C:\\cvs\\a.pdf", "a.pdf"), ("../../b\x00.pdf", "b.pdf"), ("", "cv")):
         c = svc.conversation_of(_create(session, user_id, chat, filename=given))
         assert c.resume.filename == kept
+
+
+def test_a_portuguese_role_keeps_its_small_words_small():
+    assert conv.title(_role(_c(), "analista de dados")) == "Analista de Dados"

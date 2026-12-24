@@ -27,7 +27,9 @@ export function apiError(status, body) {
 
 async function request(method, path, body) {
   const opts = { method, headers: {} };
-  if (body !== undefined) {
+  if (typeof FormData !== "undefined" && body instanceof FormData) {
+    opts.body = body; // the browser writes the multipart Content-Type, with its boundary
+  } else if (body !== undefined) {
     opts.headers["Content-Type"] = "application/json";
     opts.body = JSON.stringify(body);
   }

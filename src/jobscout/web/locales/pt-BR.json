@@ -265,5 +265,19 @@
   "showing_range": "{from}–{to} de {n} vagas",
   "mj_empty_dismissed": "Nada descartado.",
   "mj_empty_dismissed_hint": "As vagas que você dispensa ficam aqui, fora do caminho.",
-  "mj_empty_find_hint": "Nenhum título ou empresa tem “{q}”."
+  "mj_empty_find_hint": "Nenhum título ou empresa tem “{q}”.",
+  "resume_attach": "Currículo",
+  "resume_remove": "Remover o currículo",
+  "resume_hint": "Os contatos são removidos antes de a IA ler. Um nome ou endereço pode escapar: se preferir, tire do arquivo antes.",
+  "resume_placeholder": "Quer completar? Ex.: remoto, júnior, Brasil",
+  "resume_open": "Ver o texto que foi enviado",
+  "resume_sent_note": "Este é o texto que a IA leu, sem os contatos que foram encontrados.",
+  "q_role_resume": "Li seu currículo. Que vaga você procura?",
+  "type_role": "Digite outro cargo",
+  "resume_unsupported": "Não consigo ler esse tipo de arquivo. Use PDF, Word (.docx), .odt, .rtf, .txt ou .md.",
+  "resume_old_doc": "Esse é um arquivo antigo do Word (.doc). Salve como .docx ou PDF e anexe de novo.",
+  "resume_too_large": "O arquivo passa de 5 MB. Exporte uma versão menor e anexe de novo.",
+  "resume_protected": "O arquivo tem senha. Salve uma cópia sem ela e anexe de novo.",
+  "resume_unreadable": "Não consegui abrir esse arquivo. Ele pode estar danificado: exporte de novo.",
+  "resume_no_text": "Não consegui ler nenhum texto. Se for um currículo escaneado, exporte em PDF pelo Word ou Google Docs."
 }

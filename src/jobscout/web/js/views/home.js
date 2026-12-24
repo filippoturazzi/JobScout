@@ -16,6 +16,15 @@ const SUGGESTIONS = [
   ["graduation-cap", "sugg_first"],
 ];
 
+const RESUME_TYPES = ".pdf,.docx,.odt,.rtf,.txt,.md";
+const RESUME_ERRORS = ["unsupported", "old_doc", "too_large", "protected", "unreadable", "no_text"];
+
+// What went wrong, in words: a résumé that cannot be used says why and what to do.
+export function failureText(error) {
+  const code = (error && error.code) || "";
+  return RESUME_ERRORS.some((reason) => code === `resume_${reason}`) ? t(code) : t("request_failed");
+}
+
 const SETUP_URL = "https://github.com/filippoturazzi/JobScout#quick-start";
 
 function notice() {
@@ -33,6 +42,18 @@ function notice() {
   );
 }
 
+// A file dropped outside the page's drop area (the sidebar, another view) would make the
+// browser leave JobScout to open it: refuse it there.
+if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+  for (const type of ["dragover", "drop"]) {
+    document.addEventListener(type, (event) => {
+      if (event.defaultPrevented || !event.dataTransfer || ![...event.dataTransfer.types].includes("Files")) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "none";
+    });
+  }
+}
+
 export function renderHome(root, ctx) {
   const status = ctx.state.status;
   let noKey = Boolean(status) && status.llm_key_found === false;
@@ -47,15 +68,22 @@ export function renderHome(root, ctx) {
     submitLabel: t("start_search"),
     disabled: noKey,
     onSubmit: submit,
+    attach: { label: t("resume_attach"), removeLabel: t("resume_remove"), accept: RESUME_TYPES, hint: t("resume_hint"), placeholder: t("resume_placeholder"), onChange: () => mount(noticeSlot, noKey ? notice() : null) },
   });
 
-  async function submit(paragraph) {
+  async function submit(paragraph, file) {
     if (busy) return;
     busy = true;
     box.setDisabled(true);
     box.setSubmitLabel(t("searching"));
     try {
-      const created = await api.post("/searches", { paragraph });
+      let created;
+      if (file) {
+        const form = new FormData();
+        form.append("file", file);
+        form.append("text", paragraph);
+        created = await api.post("/searches/from-resume", form);
+      } else created = await api.post("/searches", { paragraph });
       go(`/search/${created.id}`);
       await refreshSearches();
     } catch (e) {
@@ -65,7 +93,7 @@ export function renderHome(root, ctx) {
         noKey = true;
         mount(noticeSlot, notice());
       } else {
-        mount(noticeSlot, h("p", { class: "text-body-sm home-error", role: "alert" }, t("request_failed")));
+        mount(noticeSlot, h("p", { class: "text-body-sm home-error", role: "alert" }, failureText(e)));
       }
       box.setDisabled(noKey);
     }
@@ -93,21 +121,23 @@ export function renderHome(root, ctx) {
   );
   const active = ((status && status.sources) || []).filter((s) => s.active).map((s) => sourceName(s.name));
 
-  mount(
-    root,
+  const page = h(
+    "div",
+    { class: "app-column home" },
     h(
       "div",
-      { class: "app-column home" },
-      h(
-        "div",
-        { class: "home-hero" },
-        h("p", { class: "home-badge text-body-sm" }, h("span", { class: "home-badge__icon" }, icon("sparkles", 12)), t("home_badge")),
-        h("h1", { class: "text-title home-title" }, t("home_title"), h("span", { class: "home-title__sub" }, t("home_subtitle"))),
-      ),
-      noticeSlot,
-      box.el,
-      chips,
+      { class: "home-hero" },
+      h("p", { class: "home-badge text-body-sm" }, h("span", { class: "home-badge__icon" }, icon("sparkles", 12)), t("home_badge")),
+      h("h1", { class: "text-title home-title" }, t("home_title"), h("span", { class: "home-title__sub" }, t("home_subtitle"))),
     ),
+    noticeSlot,
+    box.el,
+    chips,
+  );
+  box.acceptDrops(page);
+  mount(
+    root,
+    page,
     active.length ? h("p", { class: "text-meta home-sources" }, t("sources_footer", { names: active.join(" · ") })) : null,
   );
   box.focus();

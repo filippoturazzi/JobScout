@@ -19,6 +19,7 @@ import { convBar } from "../convbar.js";
 import { confirmDelete } from "../sidebar.js";
 import { showToast } from "../toast.js";
 import { openEditModal } from "../editmodal.js";
+import { openResumeDialog } from "../resumedialog.js";
 import { nextStep } from "../liverefine.js";
 
 const POLL_MS = 2000;
@@ -348,6 +349,14 @@ export async function renderSearch(root, ctx, id) {
       draw();
     },
     onEdit: (qid) => openEdit(qid),
+    onResume: async () => {
+      try {
+        const resume = await api.get(`/searches/${id}/resume`);
+        if (guard.isCurrent(mine)) openResumeDialog(resume);
+      } catch (e) {
+        if (guard.isCurrent(mine)) showToast({ message: t("request_failed"), kind: "error" });
+      }
+    },
     onReread: () => {
       ui.reading = true;
       draw();
@@ -424,12 +433,21 @@ export async function renderSearch(root, ctx, id) {
     });
   }
 
+  // With a résumé read, what is typed at the role question is the role, not more text to read.
+  const asksRole = () => Boolean(search.resume && search.reading && search.question && search.question.id === "role");
+
   function submitText(text) {
     if (ui.otherFor) {
       const qid = ui.otherFor;
       const choice = qid === "city" ? "city" : "country";
       return mutate(qid, () => api.post(`/searches/${id}/answers`, { question: qid, choice, values: [text] }), () => {
         ui.otherFor = null;
+        ui.clearComposer = true;
+        if (ui.queued) afterChange();
+      });
+    }
+    if (asksRole()) {
+      return mutate("role", () => api.post(`/searches/${id}/answers`, { question: "role", choice: "role", values: [text] }), () => {
         ui.clearComposer = true;
         if (ui.queued) afterChange();
       });
@@ -485,6 +503,7 @@ export async function renderSearch(root, ctx, id) {
     const locked = Boolean(active) && !roleActive && !ui.otherFor;
     let placeholder = t("composer_ask");
     if (ui.otherFor) placeholder = ui.otherFor === "city" ? t("type_city") : t("type_country");
+    else if (asksRole()) placeholder = t("type_role");
     else if (locked) placeholder = t("composer_locked");
     else if (ui.run) placeholder = t("composer_refine");
 
