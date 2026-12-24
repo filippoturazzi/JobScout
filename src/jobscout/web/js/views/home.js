@@ -14,7 +14,6 @@ const SUGGESTIONS = [
   ["database", "sugg_data"],
   ["code", "sugg_frontend"],
   ["graduation-cap", "sugg_first"],
-  ["globe", "sugg_abroad"],
 ];
 
 const SETUP_URL = "https://github.com/filippoturazzi/JobScout#quick-start";
