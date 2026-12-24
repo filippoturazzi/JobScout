@@ -22,7 +22,8 @@ Stages 0 through 4 are implemented, and stage 5's backend is (see the plans in `
 - Interface is FastAPI + Typer CLI, plus a page of static HTML/CSS/JS served by FastAPI (replaced Reflex on 2026-10-22; see `docs/superpowers/specs/2026-10-22-stage-5-sources-and-dashboard-design.md`).
 - Notification channel is e-mail over SMTP (stdlib `smtplib`), chosen in stage 4 as the first channel; *sending* always goes through the `Notifier` protocol, never a concrete channel. Rendering is the channel's own business: `render_digest` lives in `notifiers/email.py` and callers import it from there.
 - Distribution is self-hosting only. The hosted demo (quotas, BYOK) was dropped on 2026-10-23: do not propose it.
-- English for code, comments, README; READMEs also in pt-BR and es later.
+- English for code, comments and docs. The README also exists in pt-BR and es (`README.pt-BR.md`, `README.es.md`): change the three together. Long guides live in `docs/*.md`, in English only.
+- Never credit an AI tool in commits or pull requests (no `Co-Authored-By`, no "Generated with").
 
 ## UI
 
