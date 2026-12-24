@@ -81,3 +81,33 @@ test("refinements leave the transcript once a run exists", () => {
   assert.equal(entries.some((e) => e.text === "only remote"), false);
   assert.equal(entries[0].text, s.paragraph);
 });
+
+// --- A search started from a résumé -------------------------------------------------------
+
+const role = { id: "role", options: [], position: 1, total: 4 };
+const fromResume = (more) => ({ ...load("search-ready.json"), paragraph: "", resume: { filename: "cv.pdf", roles: ["Data Analyst"] }, asked: [], answers: {}, ...more });
+
+test("a résumé opens the transcript, and the role question says it was read", () => {
+  assert.deepEqual(buildTranscript(fromResume({ question: role })).map((e) => e.kind), ["resume", "question"]);
+  assert.deepEqual(buildTranscript(fromResume({ question: role, paragraph: "remote" })).map((e) => e.kind), ["resume", "user", "question"]);
+});
+
+test("a role stated in the text beside the résumé gets the usual got-it line", () => {
+  assert.deepEqual(buildTranscript(fromResume({ paragraph: "data analyst" })).map((e) => e.kind), ["resume", "user", "gotit", "summary"]);
+});
+
+test("a résumé that could not be read asks nothing before Try again", () => {
+  const s = fromResume({ question: role, reading: null, reading_error: "RuntimeError: quota" });
+  assert.deepEqual(buildTranscript(s).map((e) => e.kind), ["resume", "error"]);
+});
+
+test("a suggested role shows only its name; a typed one shows what was typed", () => {
+  const label = (values) => answerLabel("role", { choice: "role", values }, t, { roles: ["Data Analyst"] });
+  assert.equal(label(["Data Analyst", "bi analyst"]), "Data Analyst");
+  assert.equal(label(["qa", "tester"]), "qa, tester");
+});
+
+test("a Portuguese role keeps its small words small", async () => {
+  const { titleCase } = await import("../../src/jobscout/web/js/transcript.js");
+  assert.equal(titleCase("analista de dados"), "Analista de Dados");
+});

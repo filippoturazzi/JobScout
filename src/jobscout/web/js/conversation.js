@@ -22,6 +22,20 @@ export function appLine(...content) {
   return h("div", { class: "conv-app" }, h("span", { class: "conv-app__icon", title: t("assistant") }, icon("sparkles", 14)), h("div", { class: "conv-app__body" }, ...content));
 }
 
+// The attached résumé: opens the text that was sent.
+function resumeBubble(filename, handlers) {
+  return h(
+    "div",
+    { class: "conv-user" },
+    h(
+      "button",
+      { class: "conv-user__bubble conv-file text-body", type: "button", title: t("resume_open"), onclick: () => handlers.onResume() },
+      icon("file-text", 18),
+      h("span", { class: "conv-file__name" }, filename),
+    ),
+  );
+}
+
 function userBubble(text) {
   return h("div", { class: "conv-user" }, h("div", { class: "conv-user__bubble text-body" }, text));
 }
@@ -52,6 +66,7 @@ export function optionLabel(qid, option, country) {
     case "other":
       return qid === "city" ? t("other_city") : t("other_country");
     case "skill":
+    case "role":
       return option.value || "";
     default:
       return option.choice;
@@ -60,12 +75,12 @@ export function optionLabel(qid, option, country) {
 
 // The answer a click on one option sends (null for "other", which asks for typing).
 export function singleAnswer(option) {
-  if (option.choice === "country" || option.choice === "abroad") return { choice: option.choice, values: [option.value] };
+  if (["country", "abroad", "role"].includes(option.choice)) return { choice: option.choice, values: [option.value] };
   if (option.choice === "other") return null;
   return { choice: option.choice, values: [] };
 }
 
-// A question with its chips. opts: { showCounter, primary, error }
+// A question with its chips. opts: { text, showCounter, primary, error }
 function questionBlock(q, country, handlers, opts) {
   const picked = new Set();
   let any = false;
@@ -122,16 +137,16 @@ function questionBlock(q, country, handlers, opts) {
     { class: "conv-question" },
     opts.showCounter && q.total ? h("p", { class: "text-meta conv-counter" }, t("counter", { n: q.position, total: q.total })) : null,
     appLine(
-      h("p", { class: "text-body conv-question__text" }, questionText(q.id, country)),
-      q.options.length ? h("div", { class: "conv-chips", role: q.multi ? "group" : null, "aria-label": questionText(q.id, country) }, chips.map((c) => c.el)) : null,
+      h("p", { class: "text-body conv-question__text" }, opts.text),
+      q.options.length ? h("div", { class: "conv-chips", role: q.multi ? "group" : null, "aria-label": opts.text }, chips.map((c) => c.el)) : null,
       cont ? h("div", { class: "conv-continue-row" }, cont) : null,
       opts.error ? h("p", { class: "text-body-sm conv-error", role: "alert" }, opts.error) : null,
     ),
   );
 }
 
-function pastQuestion(qid, country) {
-  return h("div", { class: "conv-question conv-question--past" }, appLine(h("p", { class: "text-body conv-question__text" }, questionText(qid, country))));
+function pastQuestion(text) {
+  return h("div", { class: "conv-question conv-question--past" }, appLine(h("p", { class: "text-body conv-question__text" }, text)));
 }
 
 function tags(values) {
@@ -198,9 +213,11 @@ function summaryCard(search, ui, handlers) {
 //       runState: runView state, starting: bool }
 export function renderEntries(entries, search, ui, handlers) {
   const country = (search.summary || {}).country || null;
+  const say = (qid) => (qid === "role" && search.resume ? t("q_role_resume") : questionText(qid, country));
   const out = [];
   for (const entry of entries) {
-    if (entry.kind === "user") out.push(userBubble(entry.text));
+    if (entry.kind === "resume") out.push(resumeBubble(entry.filename, handlers));
+    else if (entry.kind === "user") out.push(userBubble(entry.text));
     else if (entry.kind === "gotit") out.push(appLine(h("p", { class: "text-body" }, gotitText(entry.what, entry.asking))));
     else if (entry.kind === "error") {
       out.push(
@@ -215,8 +232,8 @@ export function renderEntries(entries, search, ui, handlers) {
     } else if (entry.kind === "question") {
       if (entry.active) {
         const error = ui.error && ui.error.qid === entry.question.id ? ui.error.text : null;
-        out.push(questionBlock(entry.question, country, handlers, { showCounter: true, primary: true, error }));
-      } else out.push(pastQuestion(entry.question.id, country));
+        out.push(questionBlock(entry.question, country, handlers, { showCounter: true, primary: true, error, text: say(entry.question.id) }));
+      } else out.push(pastQuestion(say(entry.question.id)));
     } else if (entry.kind === "summary") {
       out.push(appLine(h("p", { class: "text-body" }, t("summary_intro"))));
       out.push(h("div", { class: "conv-summary" }, summaryCard(search, ui, handlers)));

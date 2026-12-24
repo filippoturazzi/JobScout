@@ -17,6 +17,8 @@ It runs on your machine, with your own key.
 
 - **Reads a paragraph, asks the rest.** Level, work mode, location and skills come from your own
   words; short questions settle what is missing.
+- **Or starts from your résumé.** Attach a PDF, Word, ODT, RTF or text file and pick the job you want.
+  Contact details are removed on your machine before the AI reads it, and the file is not kept.
 - **Searches five sources**: Himalayas, Remotive, LinkedIn, Indeed and Brazilian job repos on GitHub.
 - **Explains every score**: a 0–100 fit, the reasoning, matched and missing skills, red flags.
 - **Keeps the LLM bill small.** Embeddings discard weak candidates before any LLM call, and each

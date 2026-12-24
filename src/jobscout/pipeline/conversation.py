@@ -9,11 +9,18 @@ clicked answer always wins: a new reading never clears one.
 Every function returns a new ``Conversation`` and leaves its input untouched.
 """
 
+from pathlib import PurePosixPath
 from typing import Literal
 
 from pydantic import BaseModel
 
-from jobscout.matching.terms import ExtractedProfile, names_level, profile_hash
+from jobscout.matching.resume import ResumeReading
+from jobscout.matching.terms import (
+    ExtractedProfile,
+    names_level,
+    names_work_mode,
+    profile_hash,
+)
 from jobscout.models import UserPreferences
 from jobscout.sources.regions import country_of, english_name, is_area
 
@@ -42,6 +49,7 @@ WORK_MODES = ("remote", "hybrid", "onsite")
 JUNIOR_EXCLUSIONS = ("senior", "sr", "lead", "staff", "principal")
 _JUNIOR_LEVELS = {"intern", "junior"}
 _UPPER_WORDS = {"ai", "ml", "llm", "qa", "ui", "ux", "bi", "sre", "nlp"}
+_SMALL_WORDS = {"de", "da", "do", "das", "dos", "e", "of", "and"}
 _TITLE_WORDS = 6
 _TITLE_LENGTH = 60
 
@@ -59,8 +67,20 @@ class Answer(BaseModel):
     values: list[str] = []
 
 
+class Resume(ResumeReading):
+    """The résumé a search started from: its text without contacts, and what was read in it.
+
+    It says what the person has done, never what they want: it gives the summary, the skills
+    and role *suggestions*. The role, level, work mode and place come only from the person.
+    """
+
+    filename: str
+    text: str
+
+
 class Conversation(BaseModel):
-    paragraph: str
+    paragraph: str  # empty when the search started from a résumé alone
+    resume: Resume | None = None
     refinements: list[str] = []
     reading: ExtractedProfile | None = None
     reading_error: str | None = None
@@ -100,8 +120,27 @@ class Summary(BaseModel):
 
 
 def full_text(c: Conversation) -> str:
-    """The paragraph and every refinement, separated by a blank line."""
-    return "\n\n".join([c.paragraph, *c.refinements])
+    """All the user typed: the paragraph and every refinement, separated by a blank line."""
+    return "\n\n".join(text for text in (c.paragraph, *c.refinements) if text)
+
+
+def _candidate_text(c: Conversation) -> str:
+    """The candidate as the scoring sees them: the résumé's summary, then what they typed.
+
+    The résumé's skills are stated here instead of going to ``required_skills``: the prompt
+    calls those required, and a job would lose points for not asking for each one.
+    """
+    if c.resume is None:
+        return full_text(c)
+    skills = f"Skills: {', '.join(c.resume.skills)}." if c.resume.skills else ""
+    return "\n\n".join(part for part in (c.resume.summary, skills, full_text(c)) if part)
+
+
+def with_resume_reading(c: Conversation, reading: ResumeReading) -> Conversation:
+    assert c.resume is not None
+    return c.model_copy(
+        update={"resume": c.resume.model_copy(update=dict(reading), deep=True)}, deep=True
+    )
 
 
 def with_reading(c: Conversation, reading: ExtractedProfile) -> Conversation:
@@ -232,22 +271,44 @@ def _applicable_stated_city(c: Conversation) -> str | None:
 def _skills(c: Conversation) -> list[str]:
     if "skills" in c.answers:
         return list(c.answers["skills"].values)
-    return list(c.reading.required_skills) if c.reading is not None else []
+    if c.reading is not None and c.reading.required_skills:
+        return list(c.reading.required_skills)
+    return list(c.resume.skills) if c.resume is not None else []
 
 
 # --- Questions --------------------------------------------------------------------------
 
 
+def _typed_role_terms(reading: ExtractedProfile) -> list[str]:
+    """The terms of a text typed beside a résumé, or none when it names no role.
+
+    "Remote, junior" may be read as two search terms. Taking them for the role would skip the
+    question that matters most, so a level, a work mode, a place or a skill is not enough.
+    """
+    places = {region.lower() for region in reading.stated_regions}
+    skills = {skill.lower() for skill in reading.required_skills}
+    terms = [
+        term
+        for term in reading.terms
+        if not all(names_level(word) or names_work_mode(word) for word in term.split())
+        and term.lower() not in places
+        and country_of(term) is None
+    ]
+    return terms if any(term.lower() not in skills for term in terms) else []
+
+
 def _terms(c: Conversation) -> list[str]:
-    """The search terms: the role typed in the summary's edit, else the reading's."""
+    """The search terms: the answered role, else the reading's."""
     if "role" in c.answers:
         return list(c.answers["role"].values)
-    return list(c.reading.terms) if c.reading is not None else []
+    if c.reading is None:
+        return []
+    return list(c.reading.terms) if c.resume is None else _typed_role_terms(c.reading)
 
 
 def _is_pending(c: Conversation, qid: QuestionId) -> bool:
     r = c.reading
-    assert r is not None and _terms(c)
+    assert r is not None
     if qid in c.answers:
         return False
     match qid:
@@ -266,19 +327,25 @@ def _is_pending(c: Conversation, qid: QuestionId) -> bool:
                 and _applicable_stated_city(c) is None
             )
         case "skills":
-            return not r.required_skills and bool(r.suggested_skills)
+            return not _skills(c) and bool(r.suggested_skills)
     return False
 
 
 def pending(c: Conversation) -> list[QuestionId]:
     """The questions still to ask, in order."""
-    if c.reading is None or not _terms(c):
+    if c.reading is None or (c.resume is None and not _terms(c)):
         return ["role"]
-    return [qid for qid in QUESTION_ORDER if qid != "role" and _is_pending(c, qid)]
+    others: list[QuestionId] = [
+        qid for qid in QUESTION_ORDER if qid != "role" and _is_pending(c, qid)
+    ]
+    return others if _terms(c) else ["role", *others]
 
 
 def _options(c: Conversation, qid: QuestionId) -> list[Option]:
     match qid:
+        case "role":
+            roles = c.resume.roles if c.resume is not None else []
+            return [Option(choice="role", value=role.name) for role in roles]
         case "level":
             return [Option(choice=level) for level in LEVELS]
         case "work_modes":
@@ -300,7 +367,6 @@ def _options(c: Conversation, qid: QuestionId) -> list[Option]:
         case "skills":
             suggested = c.reading.suggested_skills if c.reading is not None else []
             return [Option(choice="skill", value=skill) for skill in suggested]
-    return []
 
 
 def question_for(c: Conversation, qid: QuestionId) -> Question:
@@ -341,6 +407,9 @@ def _validated(c: Conversation, qid: QuestionId, a: Answer) -> Answer:
     match qid:
         case "role":
             if a.choice == "role" and len(a.values) == 1 and c.reading is not None:
+                for role in c.resume.roles if c.resume is not None else []:
+                    if a.values[0].strip().lower() == role.name.lower():
+                        return Answer(choice="role", values=_dedupe([role.name, *role.terms]))
                 terms = list(dict.fromkeys(t.strip() for t in a.values[0].split(",") if t.strip()))
                 if terms:
                     return Answer(choice="role", values=terms)
@@ -376,17 +445,18 @@ def _validated(c: Conversation, qid: QuestionId, a: Answer) -> Answer:
 def answer(c: Conversation, qid: QuestionId, a: Answer) -> Conversation:
     """Record ``a`` for ``qid``. Raises ``InvalidAnswerError`` for an answer it does not take.
 
-    The role is answered only from the summary's edit: it sets the terms, beats any later
-    reading, and is not a transcript question, so it stays out of ``asked``.
+    The role sets the terms and beats any later reading. With a résumé it is a question of the
+    transcript; otherwise it is answered only from the summary's edit and stays out of ``asked``.
     """
     stored = _validated(c, qid, a)
+    unlisted = qid == "role" and (c.resume is None or "role" not in pending(c))
     answers = {key: value.model_copy(deep=True) for key, value in c.answers.items()}
     answers[qid] = stored
     if qid in ("location", "country"):
         changed = c.model_copy(update={"answers": answers})
         if _home(changed) != _home(c) or _country_known(changed) != _country_known(c):
             answers.pop("city", None)
-    asked = c.asked if qid in c.asked or qid == "role" else [*c.asked, qid]
+    asked = c.asked if qid in c.asked or unlisted else [*c.asked, qid]
     return c.model_copy(
         update={"answers": answers, "asked": list(asked), "confirmed": False}, deep=True
     )
@@ -455,9 +525,9 @@ def to_preferences(c: Conversation) -> dict[str, object]:
         regions = [s.country] if s.country is not None else []
         if s.abroad_from is not None:
             excluded_regions = [s.abroad_from]
-    text = full_text(c)
+    text = _candidate_text(c)
     if "role" in c.answers:
-        # A role typed in the summary must reach the scoring too, not only the search terms;
+        # An answered role must reach the scoring too, not only the search terms;
         # it also changes the hash, so the old matches go stale.
         text += "\n\nTarget role: " + ", ".join(s.terms)
     return {
@@ -471,7 +541,9 @@ def to_preferences(c: Conversation) -> dict[str, object]:
         "regions": regions,
         "excluded_regions": excluded_regions,
         "city": s.city,
-        "required_skills": s.skills,
+        "required_skills": list(c.answers["skills"].values)
+        if "skills" in c.answers
+        else list(c.reading.required_skills),
     }
 
 
@@ -494,15 +566,19 @@ def widenings(c: Conversation) -> list[tuple[str, QuestionId, Answer]]:
 
 
 def _capitalise(word: str) -> str:
+    if word.lower() in _SMALL_WORDS:
+        return word.lower()
     return word.upper() if word.lower() in _UPPER_WORDS else word.capitalize()
 
 
 def title(c: Conversation) -> str:
     """The user's name for it; else level and role ("Junior AI Engineer"); with no role, the
-    paragraph's first words."""
+    résumé's file name or the paragraph's first words."""
     if c.name:
         return c.name
     terms = _terms(c)
+    if not terms and c.resume is not None:
+        return PurePosixPath(c.resume.filename).stem[:_TITLE_LENGTH]
     if not terms:
         return " ".join(c.paragraph.split()[:_TITLE_WORDS])[:_TITLE_LENGTH]
     level = _level(c)

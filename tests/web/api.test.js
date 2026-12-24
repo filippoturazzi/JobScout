@@ -33,3 +33,16 @@ test("api returns null for 204 and throws ApiError otherwise", async () => {
   assert.equal(await api.del("/searches/1"), null);
   await assert.rejects(api.post("/search", {}), (e) => e.code === "search_busy" && e.searchId === 2);
 });
+
+test("a form goes as it is, so the browser can write the multipart boundary", async () => {
+  let sent = null;
+  globalThis.fetch = async (url, opts) => {
+    sent = opts;
+    return { ok: true, status: 201, json: async () => ({ id: 1 }) };
+  };
+  const form = new FormData();
+  form.append("text", "remote");
+  await api.post("/searches/from-resume", form);
+  assert.equal(sent.body, form);
+  assert.equal("Content-Type" in sent.headers, false);
+});

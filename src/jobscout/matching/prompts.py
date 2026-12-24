@@ -89,8 +89,13 @@ def job_embedding_text(job: Job) -> str:
 _LANGUAGES = {"en": "English", "pt-BR": "Brazilian Portuguese"}
 
 
+def language_name(locale: str) -> str:
+    """The language as a prompt names it."""
+    return _LANGUAGES.get(locale, f"the language with code '{locale}'")
+
+
 def build_user_prompt(prefs: UserPreferences, job: Job, locale: str) -> str:
-    language = _LANGUAGES.get(locale, f"the language with code '{locale}'")
+    language = language_name(locale)
     return (
         f"CANDIDATE PROFILE:\n{profile_text(prefs)}\n\n"
         f"JOB POSTING:\n{job_text(job)}\n\n"

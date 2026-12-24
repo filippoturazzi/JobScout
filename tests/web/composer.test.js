@@ -89,3 +89,72 @@ test("while running, typing turns Stop into Send", async () => {
   stop.listeners.click[0]();
   assert.equal(stops, 1);
 });
+
+// --- The attached résumé -----------------------------------------------------------------
+
+async function attachable(options = {}) {
+  const { fakeDocument, findElement } = await import("./fake-dom.js");
+  globalThis.document = fakeDocument;
+  const { composer } = await import("../../src/jobscout/web/js/composer.js");
+  const sent = [];
+  const box = composer({ multiline: true, attach: { label: "Résumé", removeLabel: "Remove", accept: ".pdf", hint: "Check it" }, onSubmit: (...args) => sent.push(args), ...options });
+  box.setText(""); // the fake field starts with no value, a real one with ""
+  const submit = () => box.el.listeners.submit[0]({ preventDefault() {} });
+  const byClass = (name) => findElement(box.el, (el) => (el.getAttribute("class") || "").split(" ").includes(name));
+  return { box, sent, submit, byClass };
+}
+
+test("a file is enough to submit, with or without text", async () => {
+  const { box, sent, submit } = await attachable();
+  submit();
+  assert.deepEqual(sent, []);
+  const file = { name: "cv.pdf" };
+  box.attachFile(file);
+  submit();
+  box.setText(" remote ");
+  submit();
+  assert.deepEqual(sent, [["", file], ["remote", file]]);
+});
+
+test("the attached file shows its name and the privacy line, and can be removed", async () => {
+  const { box, sent, submit, byClass } = await attachable();
+  box.attachFile({ name: "cv.pdf" });
+  assert.match(byClass("composer__file").textContent, /cv\.pdf.*Check it/);
+  byClass("composer__remove").listeners.click[0]();
+  assert.equal(byClass("composer__file").textContent, "");
+  submit();
+  assert.deepEqual(sent, []);
+});
+
+test("a disabled composer takes no file, and one with no attach option has no button", async () => {
+  const { box, byClass } = await attachable({ disabled: true });
+  box.attachFile({ name: "cv.pdf" });
+  assert.equal(byClass("composer__file").textContent, "");
+  assert.notEqual(byClass("composer__attach").getAttribute("disabled"), null);
+  const plain = await attachable({ attach: null });
+  assert.equal(plain.byClass("composer__attach"), null);
+});
+
+test("a dropped file is attached and never opens in the browser; dropped text is left alone", async () => {
+  const { box, byClass } = await attachable();
+  box.acceptDrops(box.el);
+  let prevented = 0;
+  const drop = (types, files) => box.el.listeners.drop[0]({ dataTransfer: { types, files }, preventDefault: () => prevented++ });
+  drop(["text/plain"], []);
+  assert.equal(prevented, 0);
+  drop(["Files"], [{ name: "cv.docx" }]);
+  assert.equal(prevented, 1);
+  assert.match(byClass("composer__file").textContent, /cv\.docx/);
+});
+
+test("with a file attached the field asks for a complement, and says so to its owner", async () => {
+  const changes = [];
+  const { box, byClass } = await attachable({ placeholder: "Describe it", attach: { label: "Résumé", removeLabel: "Remove", hint: "", placeholder: "Add something", onChange: (f) => changes.push(f) } });
+  const words = () => byClass("composer__field").getAttribute("placeholder");
+  const file = { name: "cv.pdf" };
+  box.attachFile(file);
+  assert.equal(words(), "Add something");
+  byClass("composer__remove").listeners.click[0]();
+  assert.equal(words(), "Describe it");
+  assert.deepEqual(changes, [file, null]);
+});

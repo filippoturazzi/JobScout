@@ -17,6 +17,8 @@ na sua máquina, com a sua própria chave de IA.
 
 - **Lê um parágrafo e pergunta o resto.** Nível, modelo de trabalho, local e habilidades saem do seu
   texto; perguntas curtas resolvem o que faltar.
+- **Ou começa pelo seu currículo.** Anexe um arquivo PDF, Word, ODT, RTF ou de texto e escolha a vaga
+  que procura. Os contatos são removidos na sua máquina antes de a IA ler, e o arquivo não é guardado.
 - **Busca em cinco fontes**: Himalayas, Remotive, LinkedIn, Indeed e repositórios brasileiros de vagas
   no GitHub.
 - **Explica cada nota**: de 0 a 100, com o motivo, as habilidades que combinam, as que faltam e os

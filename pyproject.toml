@@ -25,6 +25,9 @@ dependencies = [
     "langchain-deepseek>=1.1.1",
     "psycopg[binary]>=3.2",
     "xlsxwriter>=3.2",
+    "pypdf>=6",
+    "striprtf>=0.0.29",
+    "python-multipart>=0.0.20",
 ]
 
 [project.scripts]
@@ -65,8 +68,8 @@ plugins = ["pydantic.mypy"]
 warn_unreachable = true
 
 [[tool.mypy.overrides]]
-# APScheduler 3.x and XlsxWriter ship neither stubs nor py.typed.
-module = ["apscheduler.*", "xlsxwriter.*"]
+# APScheduler 3.x, XlsxWriter and striprtf ship neither stubs nor py.typed.
+module = ["apscheduler.*", "xlsxwriter.*", "striprtf.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]

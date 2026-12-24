@@ -4,6 +4,8 @@ Versions follow [Semantic Versioning](https://semver.org).
 
 ## Unreleased
 
+- A search can start from a résumé (PDF, `.docx`, `.odt`, `.rtf`, `.txt`, `.md`) instead of a paragraph.
+  Contact details are removed before the model reads it, and Julius asks which job it is for.
 - The page exports a formatted Excel workbook instead of a CSV, in the page's language. The CSV is still
   available in the API.
 - A job whose board sends no logo shows the icon of the company's site, when the posting names it.
