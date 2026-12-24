@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from langchain_core.language_models import BaseChatModel
 from sqlmodel import Session, col, desc, select
 
-from jobscout.api.deps import get_chat_model, get_current_user_id, get_session
+from jobscout.api.deps import get_chat_model, get_current_user, get_current_user_id, get_session
 from jobscout.api.routers.jobs import read_job
 from jobscout.api.routers.matches import read_match
 from jobscout.api.schemas import (
@@ -27,12 +27,13 @@ from jobscout.api.schemas import (
     WideningRead,
 )
 from jobscout.config import get_settings
-from jobscout.models import Run, Search
+from jobscout.models import Run, Search, User
 from jobscout.pipeline import conversation as conv
 from jobscout.pipeline import searches as svc
 from jobscout.pipeline.conversation import Answer, Question, QuestionId
 from jobscout.pipeline.filters import work_mode_of
 from jobscout.pipeline.run import count_waiting, export_matches, list_matches, list_unscored
+from jobscout.pipeline.spreadsheet import search_workbook
 from jobscout.scheduler import JobScoutScheduler, SearchBusyError
 
 router = APIRouter(prefix="/searches", tags=["searches"])
@@ -235,6 +236,24 @@ def export_search(
         content="﻿" + out.getvalue(),
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.get("/{search_id}/export.xlsx")
+def export_search_as_excel(
+    search_id: int,
+    session: Annotated[Session, Depends(get_session)],
+    user: Annotated[User, Depends(get_current_user)],
+    user_id: Annotated[int, Depends(get_current_user_id)],
+) -> Response:
+    """The search's scored jobs as a formatted Excel workbook, in the user's language."""
+    search = svc.get_search(session, user_id, search_id)
+    return Response(
+        content=search_workbook(export_matches(session, search_id), user.locale),
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={
+            "Content-Disposition": f'attachment; filename="jobscout-{_slug(search.title)}.xlsx"'
+        },
     )
 
 

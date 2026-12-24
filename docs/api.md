@@ -19,7 +19,8 @@ login: see [self-hosting](self-hosting.md) before exposing it.
 | POST   | `/searches/{id}/run` | Confirm the conversation, then fetch and score in the background; returns `{"run_id": ...}`; refused while another search runs |
 | POST   | `/searches/{id}/rank` | Score what the search already holds, calling no source |
 | POST   | `/searches/{id}/stop` | Stop its run at the next term or job, keeping what came in; `{"stopping": false}` when nothing of it runs |
-| GET    | `/searches/{id}/export.csv` | Its scored jobs as CSV (UTF-8 with a BOM) |
+| GET    | `/searches/{id}/export.xlsx` | Its scored jobs as a formatted Excel workbook, in your language |
+| GET    | `/searches/{id}/export.csv` | The same jobs as plain CSV, for scripts (commas, UTF-8 with a BOM) |
 | GET    | `/searches/{id}/runs/{run_id}` | That run's progress: its counters are written while it runs |
 | GET    | `/searches/{id}/matches` | Scored matches, best first (`?min_score=`, `?status=`, `?limit=`); dismissed and applied ones only with `?status=` |
 | PATCH  | `/matches/{id}` | `{"status": "saved" \| "dismissed" \| "applied"}`; dismissed and applied are never re-scored |

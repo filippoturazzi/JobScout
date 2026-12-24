@@ -37,6 +37,14 @@ test("a logo that fails to load hides itself, leaving the initial", () => {
   assert.equal(logo.getAttribute("hidden"), "");
 });
 
+test("the icon service's 16 px globe is not a logo, so the initial stays", () => {
+  const logo = img(companyLogo({ company: "Acme", company_logo: "https://www.google.com/s2/favicons?domain=a.com&sz=128" }));
+  logo.naturalWidth = 16;
+  fire(logo, "load");
+  assert.equal(logo.getAttribute("hidden"), "");
+  assert.equal(logo.getAttribute("data-loaded"), null);
+});
+
 test("only https logos are loaded", () => {
   for (const url of ["http://x.example/logo.png", "javascript:alert(1)", "data:image/png;base64,AA", "nope", 12]) {
     assert.equal(img(companyLogo({ company: "Acme", company_logo: url })), null, String(url));

@@ -440,7 +440,7 @@ export async function renderSearch(root, ctx, id) {
     });
   }
 
-  // --- The top bar: title, job count, and Rename · Export CSV · Delete --------------------
+  // --- The top bar: title, job count, and Rename · Export to Excel · Delete ---------------
 
   const jobCount = () => (ui.matches && ui.matches.found) || 0;
   const bar = convBar(search, jobCount(), {
@@ -457,7 +457,7 @@ export async function renderSearch(root, ctx, id) {
       }
     },
     onExport: () => {
-      const link = h("a", { href: `/searches/${id}/export.csv`, download: "" });
+      const link = h("a", { href: `/searches/${id}/export.xlsx`, download: "" });
       document.body.appendChild(link);
       link.click();
       link.remove();

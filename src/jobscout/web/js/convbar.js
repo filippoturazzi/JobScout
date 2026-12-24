@@ -1,5 +1,5 @@
 // The search page's top bar: the conversation's title, its job count and a "⋯" menu with
-// Rename (the title turns into a field in place), Export CSV and Delete.
+// Rename (the title turns into a field in place), Export to Excel and Delete.
 // Enter or leaving the field saves; Escape puts the title back.
 import { h, mount } from "./dom.js";
 import { icon } from "./icons.js";
@@ -34,7 +34,7 @@ export function convBar(search, count, handlers) {
       onclick: () =>
         toggleMenu(more, t("conversation_actions"), [
           { label: t("rename"), icon: "pencil", run: startRename },
-          { label: t("export_csv"), icon: "download", run: () => handlers.onExport() },
+          { label: t("export_excel"), icon: "download", run: () => handlers.onExport() },
           { label: t("delete"), icon: "trash", danger: true, run: () => handlers.onDelete() },
         ]),
     },

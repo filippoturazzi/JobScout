@@ -2,6 +2,12 @@
 
 Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+- The page exports a formatted Excel workbook instead of a CSV, in the page's language. The CSV is still
+  available in the API.
+- A job whose board sends no logo shows the icon of the company's site, when the posting names it.
+
 ## 0.1.0 - 2026-12-24
 
 First release.
