@@ -285,8 +285,10 @@ def test_a_stated_city_does_not_follow_a_different_answered_country():
 
 def test_a_reopened_junior_search_drops_the_exclusions_when_the_level_changes():
     prefs = to_preferences(everything_stated(excluded_keywords=["php"]))
+    # As searches before the level rule stored it.
+    prefs["excluded_keywords"] = ["php", *JUNIOR_EXCLUSIONS]
     rebuilt = from_preferences(UserPreferences(user_id=1, search_id=1, **prefs))
-    assert to_preferences(rebuilt)["excluded_keywords"] == prefs["excluded_keywords"]
+    assert to_preferences(rebuilt)["excluded_keywords"] == ["php"]
     mid = to_preferences(answer(rebuilt, "level", Answer(choice="mid")))
     assert mid["excluded_keywords"] == ["php"]
 
@@ -353,11 +355,10 @@ def test_the_conversation_round_trips_through_json():
     assert Conversation.model_validate(c.model_dump(mode="json")) == c
 
 
-def test_junior_excludes_senior_titles():
-    assert JUNIOR_EXCLUSIONS == ("senior", "sr", "lead", "staff", "principal")
+def test_the_level_is_saved_as_seniority_not_as_excluded_words():
     prefs = to_preferences(everything_stated(excluded_keywords=["Senior", "php"]))
     assert prefs["seniority"] == ["junior"]
-    assert prefs["excluded_keywords"] == ["Senior", "php", "sr", "lead", "staff", "principal"]
+    assert prefs["excluded_keywords"] == ["Senior", "php"]
 
     mid = to_preferences(answer(everything_stated(), "level", Answer(choice="mid")))
     assert mid["seniority"] == ["mid"]
