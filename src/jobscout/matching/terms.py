@@ -143,6 +143,11 @@ def names_level(word: str) -> bool:
     return _fold(word) in _LEVELS
 
 
+def names_work_mode(word: str) -> bool:
+    """True for a word that is a work mode by itself ("remote", "presencial")."""
+    return word.strip().lower() in _WORK_MODES
+
+
 def _dedupe(values: list[str]) -> list[str]:
     seen: set[str] = set()
     result: list[str] = []
