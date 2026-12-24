@@ -2,7 +2,8 @@
 
 Every default board but the GitHub repos sends one: Himalayas as ``companyLogo``, Remotive as
 ``company_logo`` (and ``company_logo_url``), LinkedIn and Indeed through JobSpy as
-``company_logo``. Reading it from ``raw`` instead of a column means jobs fetched before this existed get their logo too.
+``company_logo``. Reading it from ``raw`` instead of a column means jobs fetched before this
+existed get their logo too.
 """
 
 from urllib.parse import urlsplit
