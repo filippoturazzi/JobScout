@@ -5,6 +5,7 @@ from collections.abc import Callable
 from jobscout.config import Settings
 from jobscout.sources.arbeitnow import ArbeitnowSource
 from jobscout.sources.base import JobSource, SourceStatus
+from jobscout.sources.github import GitHubSource
 from jobscout.sources.himalayas import HimalayasSource
 from jobscout.sources.indeed import IndeedSource
 from jobscout.sources.linkedin import LinkedInSource
@@ -16,6 +17,9 @@ SOURCE_FACTORIES: dict[str, Callable[[Settings], JobSource]] = {
     "remotive": lambda settings: RemotiveSource(),
     "linkedin": lambda settings: LinkedInSource(settings),
     "indeed": lambda settings: IndeedSource(settings),
+    "github": lambda settings: GitHubSource(
+        repos=settings.github_job_repo_list, token=settings.github_token
+    ),
 }
 
 # Companion to SOURCE_FACTORIES: for sources that need credentials, returns the names of

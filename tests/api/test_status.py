@@ -41,7 +41,7 @@ def test_status_lists_off_sources_after_the_configured_ones(client, monkeypatch,
     sources = client.get("/status").json()["sources"]
     assert sources[0] == {"name": "himalayas", "active": True, "reason": None}
     rest = sources[1:]
-    assert {s["name"] for s in rest} == {"arbeitnow", "remotive", "linkedin", "indeed"}
+    assert {s["name"] for s in rest} == {"arbeitnow", "remotive", "linkedin", "indeed", "github"}
     assert all(s["active"] is False and s["reason"] == "off" for s in rest)
 
 

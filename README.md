@@ -335,9 +335,11 @@ register it in `sources/registry.py`, add `tests/fixtures/<name>_sample.json` an
 | `remotive` | documented API | none | yes | searched by term (`search=`) |
 | `linkedin` | **scraped**, through JobSpy | none; proxy optional | yes | descriptions arrive with the posting (`fetch_description=True`), at one extra request each |
 | `indeed` | **scraped**, through JobSpy | none; proxy optional | yes | searches nothing until your preferences hold a region it recognises (see below) |
+| `github` | documented API | none; token optional | yes | Brazilian community job repos (`backend-br/vagas`, `frontendbr/vagas`), one posting per open issue; `GITHUB_JOB_REPOS` picks the repos |
 | `arbeitnow` | documented API | none | no | a catalogue with no search, so it fills the database with unrelated jobs; kept registered so the contract test keeps proving it accepts both kinds of source |
 
-`SOURCES` (env) picks which are enabled; the default is `himalayas,remotive,linkedin,indeed`.
+`SOURCES` (env) picks which are enabled; the default is `himalayas,remotive,linkedin,indeed,github`. An `.env` that
+already lists `SOURCES` keeps its own list: add `github` to it.
 
 ### Read this before the first run: LinkedIn and Indeed are scraped
 

@@ -5,6 +5,7 @@ provider keys) belongs here. Anything that describes *what a user wants* belongs
 ``UserPreferences`` — never here.
 """
 
+import re
 from functools import lru_cache
 from typing import Any, Literal
 
@@ -12,11 +13,15 @@ from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+def _split(value: str) -> list[str]:
+    return [entry.strip() for entry in value.split(",") if entry.strip()]
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     database_url: str = "sqlite:///./jobscout.db"
-    sources: str = "himalayas,remotive,linkedin,indeed"
+    sources: str = "himalayas,remotive,linkedin,indeed,github"
     arbeitnow_max_pages: int = 2
     inactive_after_days: int = 14
 
@@ -58,6 +63,21 @@ class Settings(BaseSettings):
     jobspy_max_terms: int = Field(default=3, ge=1)
     # Only postings from the last N hours. 168 is one week, a comfortable window for a daily run.
     jobspy_hours_old: int = Field(default=168, ge=1)
+
+    # --- GitHub job repos ---
+    # Comma-separated `owner/repo`. Each open issue is read as one posting, and a location
+    # that names no country is taken to be in Brazil.
+    github_job_repos: str = "backend-br/vagas,frontendbr/vagas"
+    # Optional: raises GitHub's limit of 60 requests an hour. Never required.
+    github_token: str | None = None
+
+    @field_validator("github_job_repos")
+    @classmethod
+    def _check_job_repos(cls, value: str) -> str:
+        for repo in _split(value):
+            if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo):
+                raise ValueError(f"GITHUB_JOB_REPOS takes owner/repo entries, got {repo!r}")
+        return value
 
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "WARNING"
 
@@ -109,6 +129,7 @@ class Settings(BaseSettings):
         "embedding_model",
         "google_api_key",
         "openai_api_key",
+        "github_token",
         mode="before",
     )
     @classmethod
@@ -120,13 +141,15 @@ class Settings(BaseSettings):
 
     @property
     def source_names(self) -> list[str]:
-        return [name.strip() for name in self.sources.split(",") if name.strip()]
+        return _split(self.sources)
+
+    @property
+    def github_job_repo_list(self) -> list[str]:
+        return _split(self.github_job_repos)
 
     @property
     def jobspy_proxy_list(self) -> list[str]:
-        if not self.jobspy_proxies:
-            return []
-        return [entry.strip() for entry in self.jobspy_proxies.split(",") if entry.strip()]
+        return _split(self.jobspy_proxies or "")
 
 
 @lru_cache

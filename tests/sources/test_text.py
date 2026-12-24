@@ -1,4 +1,4 @@
-from jobscout.sources.text import html_to_text
+from jobscout.sources.text import html_to_text, markdown_to_text
 
 
 def test_strips_tags_and_collapses_whitespace():
@@ -85,3 +85,15 @@ def test_escaped_attributes_do_not_leak_into_the_text():
     value = "&lt;div class=&quot;intro&quot;&gt;&lt;strong&gt;About&lt;/strong&gt; us&lt;/div&gt;"
 
     assert html_to_text(value) == "About us"
+
+
+def test_markdown_becomes_plain_text():
+    markdown = (
+        "<!-- only backend jobs -->\r\n## Role\r\n**Python** and *Go*, see [site](https://x.io)\n"
+        "- [x] `docker compose`\n* snake_case_name, C++ and 2 * 3 * 4\n---\n> quote ![logo](a.png)"
+        "\n<https://jobs.example.com>"
+    )
+    assert markdown_to_text(markdown) == (
+        "Role Python and Go, see site docker compose snake_case_name, C++ and 2 * 3 * 4 "
+        "quote logo https://jobs.example.com"
+    )
