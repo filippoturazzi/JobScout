@@ -53,7 +53,7 @@ export function scoreLabel(score) {
   return typeof score === "number" ? `${Math.round(score)}%` : null;
 }
 
-const SOURCE_NAMES = { linkedin: "LinkedIn" };
+const SOURCE_NAMES = { linkedin: "LinkedIn", github: "GitHub" };
 
 export function sourceName(id) {
   const name = String(id || "");

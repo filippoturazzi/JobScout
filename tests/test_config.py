@@ -7,7 +7,7 @@ from jobscout.config import Settings, get_settings
 def test_defaults_work_without_env():
     s = Settings(_env_file=None)
     assert s.database_url == "sqlite:///./jobscout.db"
-    assert s.source_names == ["himalayas", "remotive", "linkedin", "indeed"]
+    assert s.source_names == ["himalayas", "remotive", "linkedin", "indeed", "github"]
     assert s.arbeitnow_max_pages == 2
     assert s.inactive_after_days == 14
 
@@ -172,3 +172,13 @@ def test_the_scraped_volume_defaults_are_the_polite_ones():
     settings = Settings(_env_file=None)
     assert (settings.jobspy_results_wanted, settings.jobspy_max_terms) == (10, 3)
     assert settings.jobspy_hours_old == 168
+
+
+def test_the_github_source_needs_nothing_set():
+    settings = Settings(_env_file=None, github_token=None)
+    assert settings.github_job_repo_list == ["backend-br/vagas", "frontendbr/vagas"]
+
+
+def test_job_repos_must_be_owner_slash_repo():
+    with pytest.raises(ValidationError, match="owner/repo"):
+        Settings(_env_file=None, github_job_repos="backend-br")

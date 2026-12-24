@@ -42,6 +42,7 @@
   "sources_note": "Turn sources on or off with SOURCES in .env.",
   "source_himalayas": "Remote jobs worldwide",
   "source_remotive": "Remote jobs worldwide",
+  "source_github": "Brazilian tech job repos on GitHub",
   "source_linkedin": "Searched by country, slower",
   "source_indeed": "Searched by country",
   "source_arbeitnow": "Jobs in Germany, no search",
