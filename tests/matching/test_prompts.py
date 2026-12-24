@@ -72,6 +72,11 @@ def test_system_prompt_demands_evidence_and_conservatism():
     assert "only" in lowered and "score" in lowered
 
 
+def test_system_prompt_caps_a_job_far_from_the_candidates_level():
+    assert "intern, junior, mid, senior, lead" in SYSTEM_PROMPT
+    assert "at most 39" in SYSTEM_PROMPT
+
+
 def _long_job() -> Job:
     return Job(
         source="t",

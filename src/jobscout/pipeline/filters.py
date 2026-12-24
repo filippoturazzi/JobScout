@@ -8,6 +8,7 @@ from collections.abc import Iterable
 from typing import Literal
 
 from jobscout.models import Job, UserPreferences
+from jobscout.pipeline.seniority import is_covered, passes_seniority
 from jobscout.sources.regions import countries_in, country_of, is_area
 from jobscout.sources.text import fold
 
@@ -52,11 +53,12 @@ def _contains_sequence(haystack: list[str], needle: list[str]) -> bool:
 
 
 def _passes_exclusions(job: Job, prefs: UserPreferences) -> bool:
-    title_tokens = tokenize(job.title)
-    tag_tokens = [tokenize(tag) for tag in job.tags]
+    # Folded, so an excluded "estagio" also finds "Estágio".
+    title_tokens = tokenize(fold(job.title))
+    tag_tokens = [tokenize(fold(tag)) for tag in job.tags]
     for keyword in prefs.excluded_keywords:
-        needle = tokenize(keyword)
-        if not needle:
+        needle = tokenize(fold(keyword))
+        if not needle or is_covered(keyword, prefs):
             continue
         if _contains_sequence(title_tokens, needle) or needle in tag_tokens:
             return False
@@ -202,6 +204,7 @@ def _passes_titles(job: Job, prefs: UserPreferences) -> bool:
 def job_matches_preferences(job: Job, prefs: UserPreferences) -> bool:
     return (
         _passes_exclusions(job, prefs)
+        and passes_seniority(job, prefs)
         and _passes_work_mode(job, prefs)
         and _passes_region(job, prefs)
         and _passes_titles(job, prefs)

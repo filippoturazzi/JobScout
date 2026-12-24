@@ -22,6 +22,9 @@ Rules:
 - red_flags are concrete mismatches (seniority far off, wrong location for an on-site role,
   a remote role limited to places the candidate is not in, salary below the stated minimum,
   contract type), not vague doubts.
+- Levels are, in order: intern, junior, mid, senior, lead. When the profile states a seniority and
+  the job needs one more than one step away, or clearly more years than the profile shows, the
+  score is at most 39, however well the skills match.
 - Score bands: 0-39 wrong role, 40-59 adjacent, 60-79 plausible, 80-100 strong fit."""
 
 

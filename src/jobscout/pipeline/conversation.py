@@ -46,6 +46,7 @@ QUESTION_NUMBER: dict[QuestionId, int] = {
 }
 LEVELS = ("intern", "junior", "mid", "senior", "any")
 WORK_MODES = ("remote", "hybrid", "onsite")
+# Stored for a junior by older searches; ``pipeline.seniority`` replaced them.
 JUNIOR_EXCLUSIONS = ("senior", "sr", "lead", "staff", "principal")
 _JUNIOR_LEVELS = {"intern", "junior"}
 _UPPER_WORDS = {"ai", "ml", "llm", "qa", "ui", "ux", "bi", "sre", "nlp"}
@@ -515,8 +516,6 @@ def to_preferences(c: Conversation) -> dict[str, object]:
     else:
         seniority = list(c.reading.seniority)
     excluded_keywords = list(c.reading.excluded_keywords)
-    if s.level in _JUNIOR_LEVELS:
-        excluded_keywords += JUNIOR_EXCLUSIONS
     regions: list[str]
     excluded_regions: list[str] = []
     if _remote_only(c) and "location" not in c.answers:
