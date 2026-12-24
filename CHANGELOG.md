@@ -1,0 +1,18 @@
+# Changelog
+
+Versions follow [Semantic Versioning](https://semver.org).
+
+## 0.1.0 - 2026-12-24
+
+First release.
+
+- Searches from a paragraph, with short questions for what it leaves open, saved and refined over time.
+- Five sources: Himalayas, Remotive, LinkedIn and Indeed (through JobSpy), and Brazilian job repos on
+  GitHub.
+- Scores from 0 to 100 with the reasoning, matched and missing skills and red flags, using Groq,
+  DeepSeek, Google, OpenAI, Anthropic or Ollama.
+- A page in English and Brazilian Portuguese, in dark and light, plus an HTTP API and a CLI.
+- SQLite by default; Docker Compose with Postgres and the scheduler for a server.
+
+Known limits: the address of the e-mail digest can only be set in the database, and there is no
+schema migration tool yet.
