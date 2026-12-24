@@ -73,14 +73,16 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid
 .sb-new { justify-content: flex-start; font-weight: var(--text-label-weight); color: var(--ink); padding: var(--space-2) var(--space-3); }
 .sb-new:hover { background: var(--surface-raised); }
 .sb-new[aria-current="page"] { border-color: var(--border-strong); }
-.sb-searches { flex: 1; min-height: 0; display: grid; align-content: start; gap: var(--space-4); }
-.sb-group { display: grid; gap: var(--space-1); }
+/* minmax(0, 1fr): an auto grid column would grow to a long title's full width and push the
+   sidebar into a horizontal scroll; this one stays the sidebar's width and the title ellipsizes. */
+.sb-searches { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-4); }
+.sb-group { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
 .sb-heading { color: var(--ink-subtle); padding: 0 var(--space-3); }
 .sb-empty { color: var(--ink-subtle); padding: 0 var(--space-3); }
-.sb-list { display: grid; gap: var(--space-0-5); }
-/* Wraps so a refused delete's .sb-error (flex-basis 100%) drops below the title instead of
-   squeezing it to nothing. */
-.sb-row { position: relative; display: flex; flex-wrap: wrap; align-items: center; border-radius: var(--radius-md); padding-right: var(--space-1); }
+.sb-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-0-5); }
+/* The trailing slot (count, spinner) is exactly the delete button's box, and the button sits
+   over it: on hover only visibility changes, so nothing in the row moves. */
+.sb-row { position: relative; display: flex; align-items: center; border-radius: var(--radius-md); }
 .sb-row:hover, .sb-row:focus-within { background: var(--surface); }
 .sb-row:has(.sb-item[aria-current="page"]) { background: var(--surface); }
 .sb-item {
@@ -90,21 +92,22 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-1) var(--space-2) var(--space-3);
   border-radius: var(--radius-md);
   color: var(--ink-muted);
 }
 .sb-row:hover .sb-item, .sb-item[aria-current="page"] { color: var(--ink); }
-.sb-item .spin, .sb-item svg { color: var(--accent-text); flex: none; }
-.sb-item__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sb-item .sb-count { color: var(--ink-subtle); }
+.sb-item svg { color: var(--accent-text); flex: none; width: var(--icon-btn-sm); }
+/* min-width 0 lets a long title shrink to its ellipsis instead of widening the sidebar. */
+.sb-item__title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-item .sb-count { flex: none; width: var(--icon-btn-sm); text-align: center; color: var(--ink-subtle); }
 /* On hover (or keyboard focus) the count gives its place to the delete button. */
-.sb-row:hover .sb-count, .sb-row:focus-within .sb-count { display: none; }
-.sb-del { display: none; color: var(--ink-subtle); }
+.sb-row:hover .sb-item > :not(.sb-item__title), .sb-row:focus-within .sb-item > :not(.sb-item__title) { visibility: hidden; }
+.sb-del { position: absolute; top: 50%; right: var(--space-1); transform: translateY(-50%); visibility: hidden; color: var(--ink-subtle); }
 .sb-del:hover { color: var(--danger); background: var(--danger-subtle); }
-.sb-row:hover .sb-del, .sb-row:focus-within .sb-del { display: inline-flex; }
+.sb-row:hover .sb-del, .sb-row:focus-within .sb-del { visibility: visible; }
 /* No hover on a touch screen: the delete button is always there. */
-@media (hover: none) { .sb-del { display: inline-flex; } .sb-item .sb-count { display: none; } }
+@media (hover: none) { .sb-del { visibility: visible; } .sb-item > :not(.sb-item__title) { visibility: hidden; } }
 
 /* Folded (Ctrl B): a rail of icon buttons. */
 .app-shell.is-collapsed { --shell-side: var(--rail-width); grid-template-columns: var(--rail-width) minmax(0, 1fr); }
@@ -144,6 +147,37 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid
 .cd-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-6); }
 .cd-delete:hover { filter: brightness(1.08); }
 .cd-delete:disabled { cursor: progress; opacity: 0.5; }
+
+/* Summary edit modal: one question, its chips or its field, Cancel and Save. */
+.em {
+  box-sizing: border-box;
+  width: calc(100% - var(--space-8));
+  max-width: calc(var(--space-8) * 15);
+  padding: var(--space-6);
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-overlay);
+}
+.em::backdrop { background: var(--overlay); }
+.em-title { color: var(--ink); font-size: var(--text-lg-size); }
+.em-chips { margin-top: var(--space-4); }
+.em-field-row { margin-top: var(--space-4); }
+.em-field-row[hidden] { display: none; }
+.em-field {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--space-2-5) var(--space-3);
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font: inherit;
+}
+.em-field:focus-visible { outline: none; border-color: var(--brand); }
+.em-error { margin-top: var(--space-3); }
+.em-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-6); }
 
 /* Search palette (Ctrl K): a modal list under a search field, near the top of the page. */
 .pal {
@@ -193,6 +227,8 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid
 .composer--multiline .composer__foot { justify-content: flex-end; }
 .composer--multiline .composer__foot > span:first-child:empty { display: none; }
 .composer__foot { justify-content: space-between; }
+/* While a run is in flight only one of Stop and Send shows (composer.js). */
+.composer__foot .js-send[hidden] { display: none; }
 .js-send--quiet:not(:disabled) { background: var(--brand); }
 
 /* Home: badge, two-line heading, composer and suggestions centred in the main area */
@@ -202,8 +238,10 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid
 .home-badge__icon { display: grid; place-items: center; width: var(--space-6); height: var(--space-6); border-radius: var(--radius-pill); background: var(--accent-subtle); color: var(--accent-text); }
 .home-title { text-align: center; color: var(--ink); }
 .home-title__sub { display: block; color: var(--ink-subtle); }
-.home-suggestions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
-.home-chip { display: inline-flex; align-items: center; gap: var(--space-1-5); padding: var(--space-1-5) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-pill); background: transparent; color: var(--ink-muted); cursor: pointer; font-family: inherit; }
+/* One row always: a narrow screen scrolls the chips sideways instead of wrapping them. */
+.home-suggestions { display: flex; flex-wrap: nowrap; justify-content: safe center; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; padding: var(--space-0-5); }
+.home-suggestions::-webkit-scrollbar { display: none; }
+.home-chip { flex-shrink: 0; white-space: nowrap; display: inline-flex; align-items: center; gap: var(--space-1-5); padding: var(--space-1-5) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-pill); background: transparent; color: var(--ink-muted); cursor: pointer; font-family: inherit; }
 .home-chip svg { color: var(--ink-subtle); }
 .home-chip:hover { color: var(--ink); border-color: var(--border-strong); }
 .home-chip:disabled { cursor: not-allowed; opacity: 0.5; }
@@ -324,7 +362,6 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid
 .conv-card__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin: var(--space-3) calc(var(--space-4) * -1) 0; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border); background: var(--bg-sidebar); border-radius: 0 0 var(--radius-lg) var(--radius-lg); flex-wrap: wrap; }
 .conv-sources { color: var(--ink-subtle); }
 .conv-card__foot .js-btn:disabled { cursor: not-allowed; opacity: 0.5; }
-.conv-edit { margin-left: calc(var(--avatar) + var(--space-3-5)); padding: var(--space-4); border: 1px solid var(--brand); border-radius: var(--radius-lg); background: var(--bg); }
 
 /* The one-line composer of the conversation: lock | field | Send in a single row */
 .composer:not(.composer--multiline) { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1-5) var(--space-1-5) var(--space-1-5) var(--space-4); border-radius: var(--radius-xl); }
@@ -361,6 +398,9 @@ a:focus-visible, button:focus-visible, select:focus-visible { outline: 2px solid
 /* Results: the best three, then a grid of 3 / 2 / 1 columns by the run area's own width
    (it narrows when the detail panel opens), a divider before the unscored jobs, a pager. */
 .run-cards { display: grid; gap: var(--space-2-5); }
+.run-grid--dim { opacity: var(--dim); transition: opacity 0.2s; }
+.run-refined { color: var(--ink-muted); margin-bottom: var(--space-2); }
+.run-refined__text { color: var(--ink); }
 .run-grid { display: grid; gap: var(--space-2-5); grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .run-grid .js-card { align-content: start; }
 .run-best { display: grid; gap: var(--space-3); }
