@@ -1,50 +1,5 @@
 # AGENTS.md
 
-This file provides guidance to Codex when working with code in this repository.
-
-## Current state
-
-Stages 0 through 4 are implemented, and stage 5's backend is (see the plans in `docs/superpowers/plans/`): Himalayas, Remotive, LinkedIn and Indeed, and the profile search that drives them (`pipeline.search.run_search`), reached through `jobscout search` and `POST /search`. Scheduled ingest has no search terms, so it never reaches the scraped sources. Next is the stage 5 web page (static HTML served by FastAPI); Jooble is deferred. `SOURCES` defaults to `himalayas,remotive,linkedin,indeed`; Arbeitnow stays registered but off by default (a catalogue with no search). The design source of truth is `docs/superpowers/specs/2026-09-19-jobscout-design.md`; `job-radar-contexto.md` is the original Portuguese brainstorm.
-
-## What the project is
-
-**JobScout**: an open-source Python agent that continuously collects tech job postings from public job-board APIs and, for LinkedIn and Indeed only, by scraping through JobSpy (the sole scraping path; never write a scraper in this repo), matches them against a user's profile with embeddings + an LLM that explains its score, and notifies on good matches. It is a junior AI Engineer portfolio centerpiece, so LangGraph, semantic matching, multi-provider LLM support, and engineering practice (TDD, CI, contributor docs) matter as much as the feature.
-
-## Decisions already made (do not reopen without the user)
-
-- Package `jobscout`, src-layout at repo root (`src/jobscout/`), `uv` + `ruff` + `pytest`, Python 3.12, MIT.
-- Single fixed user for now, but **everything is keyed by `user_id`**; `api/deps.py::get_current_user()` is the only place that changes when auth arrives.
-- **Operator config (env, `Settings`) is strictly separate from user preferences (DB).** Never put LLM keys, DB URLs, or intervals in user tables; never put job-search preferences in env.
-- SQLModel; SQLite by default, Postgres via `DATABASE_URL`. Embeddings stored as bytes — no vector DB.
-- LLM and embeddings via LangChain abstractions, provider chosen by env. Chat takes one `LLM_API_KEY` from any provider (google, openai, anthropic, groq, deepseek; ollama keyless), detected from the key prefix unless `LLM_PROVIDER` says otherwise, with a cheap default model per provider (`LLM_MODEL` overrides); all in `matching/llm.py`. Embeddings are separate (`EMBEDDING_PROVIDER`, default Gemini via `GOOGLE_API_KEY`), since most chat providers have none. No direct vendor SDK calls.
-- **LangGraph is used only for the per-job matching graph** (`matching/graph.py`): embed → prefilter by cosine similarity → LLM structured evaluation → decide. The prefilter's conditional edge must skip the LLM for low-similarity jobs. Collection, dedup, and notification are plain Python in `pipeline/`.
-- APScheduler inside the FastAPI lifespan (no Celery/Redis).
-- Interface is FastAPI + Typer CLI, plus a page of static HTML/CSS/JS served by FastAPI (replaced Reflex on 2026-10-22; see `docs/superpowers/specs/2026-10-22-stage-5-sources-and-dashboard-design.md`).
-- Notification channel is e-mail over SMTP (stdlib `smtplib`), chosen in stage 4 as the first channel; *sending* always goes through the `Notifier` protocol, never a concrete channel. Rendering is the channel's own business: `render_digest` lives in `notifiers/email.py` and callers import it from there.
-- Distribution is self-hosting only. The hosted demo (quotas, BYOK) was dropped on 2026-10-23: do not propose it.
-- English for code, comments, README; READMEs also in pt-BR and es later.
-
-## Architecture rules
-
-Dependencies point only downward: `sources` (HTTP → `RawJob`, no DB) · `matching` (no HTTP, no sources) · `notifiers` (depend only on `config` and `models`) · `pipeline` (the only composer: ingest/upsert, filters, liveness, matching, repair, run) · `api`, `cli` and `scheduler` (APScheduler jobs; `scheduler.py` sits beside `api`/`cli`) are thin shells over `pipeline`. Adding a job board must be one file in `sources/` plus one fixture-based test; the generic contract test in `tests/` runs against every registered source.
-
-Ingest is an **upsert** keyed by `(source, external_id)`: it maintains `first_seen_at`/`last_seen_at`/`is_active`/`content_hash` on `Job`, and a changed hash clears the embedding and marks existing matches `stale`. In front of it sits a fingerprint merge (normalised title + company + city): a new key matching another source's existing row by non-null `fingerprint` is recorded under that row's `raw["duplicates"]` and creates no row. Running ingest twice with the same data must be a no-op besides `last_seen_at`.
-
-## Roadmap (stage-gated; each stage runs end to end)
-
-0 Foundation → 1 Vertical slice without AI (Arbeitnow, SQLite, CLI, API) → 2 LangGraph matching + backfill → 3 Scheduler + inactive marking → 4 `Notifier` + first channel → 5 More sources (Himalayas, Remotive; LinkedIn and Indeed via JobSpy; Google Jobs dropped, Jooble deferred) → 6 auth, Postgres/Docker (the Reflex UI and i18n were dropped on 2026-10-22) → ~~7 Quotas, BYOK, public demo~~ dropped (no hosted demo).
-
-Follow this order unless the user says otherwise. TDD for all logic; tests never touch the network (fixtures + `respx`; LangChain fake models). Real-API tests live behind `pytest -m integration` and are off by default.
-
-## Commands
-
-- `uv sync --all-groups` — install (Python 3.12 is pinned in `.python-version`; never use the system Python).
-- `uv run pytest` — unit tests, no network. Single test: `uv run pytest tests/sources/test_arbeitnow.py::test_fetch_maps_fields -v`.
-- `uv run pytest -m integration` — opt-in tests against real APIs (off by default via `addopts`).
-- `uv run ruff check .` / `uv run ruff format .` — lint/format; both must be clean before committing.
-- `uv run mypy src` — strict type check of `src/`; must be clean before committing (CI enforces it).
-- `uv run jobscout fetch|jobs|repair-descriptions|serve` — CLI. `serve` runs uvicorn on `jobscout.api.app:app`.
-- `GET /runs` — run history (ingest, match, digest, search). The scheduler runs inside `serve` and is off by default (`SCHEDULER_ENABLED=true` turns it on); `POST /search` runs regardless.
-- `uv run jobscout match|matches` — run the matching graph / list scored matches (needs a provider key).
-- `uv run jobscout search` — one search in the foreground: profile terms → every source → scoring, then the ranking (needs a provider key).
-- CI (`.github/workflows/ci.yml`) runs ruff check, ruff format --check, mypy and pytest.
+The guidance for coding agents in this repository lives in [CLAUDE.md](CLAUDE.md): current
+state, decisions already made, architecture rules, UI rules and commands. Read it before any
+change. It applies to every agent, not only to Claude Code.
