@@ -86,10 +86,15 @@ def job_embedding_text(job: Job) -> str:
     return f"{header}\n\n{description}" if description else header
 
 
+_LANGUAGES = {"en": "English", "pt-BR": "Brazilian Portuguese"}
+
+
 def build_user_prompt(prefs: UserPreferences, job: Job, locale: str) -> str:
+    language = _LANGUAGES.get(locale, f"the language with code '{locale}'")
     return (
         f"CANDIDATE PROFILE:\n{profile_text(prefs)}\n\n"
         f"JOB POSTING:\n{job_text(job)}\n\n"
-        f"Write `reasoning` in the language with code '{locale}'. "
-        "Everything else stays in English."
+        f"Write `reasoning`, `matched_skills`, `missing_skills` and `red_flags` in {language}, "
+        "even when the posting is in another language. Only the names of technologies, products "
+        "and certifications stay as they are."
     )

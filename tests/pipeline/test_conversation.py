@@ -440,6 +440,21 @@ def test_title_reads_level_and_role():
     assert title(conv(terms=["ml ops engineer"])) == "ML Ops Engineer"
 
 
+@pytest.mark.parametrize(
+    ("level", "term", "expected"),
+    [
+        ("junior", "python junior", "Python Junior"),
+        ("intern", "data intern", "Data Intern"),
+        ("intern", "estágio dados", "Estágio Dados"),
+        ("junior", "estagiario desenvolvimento", "Estagiario Desenvolvimento"),
+        ("mid", "backend pleno", "Backend Pleno"),
+        ("junior", "python", "Junior Python"),
+    ],
+)
+def test_the_title_does_not_repeat_a_level_the_term_already_names(level, term, expected):
+    assert title(conv(terms=[term], seniority=[level])) == expected
+
+
 def test_a_name_given_by_the_user_wins_over_the_reading():
     named = everything_stated().model_copy(update={"name": "My dream job"})
     assert title(named) == "My dream job"

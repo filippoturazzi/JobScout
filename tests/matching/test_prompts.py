@@ -53,10 +53,18 @@ def test_job_text_includes_metadata_and_truncates_description():
 
 
 def test_user_prompt_carries_both_sides_and_the_locale():
-    prompt = build_user_prompt(_prefs(), _job(), locale="pt")
+    prompt = build_user_prompt(_prefs(), _job(), locale="pt-BR")
     assert "Junior AI engineer" in prompt
     assert "Build LLM pipelines" in prompt
-    assert "pt" in prompt
+
+
+def test_everything_the_user_reads_is_asked_for_in_their_language():
+    request = build_user_prompt(_prefs(), _job(), locale="pt-BR").rsplit("\n\n", 1)[1]
+    assert "Brazilian Portuguese" in request
+    for field in ("reasoning", "matched_skills", "missing_skills", "red_flags"):
+        assert f"`{field}`" in request
+    assert "English" not in request
+    assert "English" in build_user_prompt(_prefs(), _job(), locale="en").rsplit("\n\n", 1)[1]
 
 
 def test_system_prompt_demands_evidence_and_conservatism():

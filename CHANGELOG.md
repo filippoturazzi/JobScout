@@ -7,6 +7,9 @@ Versions follow [Semantic Versioning](https://semver.org).
 - The page exports a formatted Excel workbook instead of a CSV, in the page's language. The CSV is still
   available in the API.
 - A job whose board sends no logo shows the icon of the company's site, when the posting names it.
+- Skills and warnings are written in the page's language, like the reasoning. Jobs scored before keep
+  their text.
+- A search's title no longer repeats the level ("Junior Python Junior").
 
 ## 0.1.0 - 2026-12-24
 

@@ -13,7 +13,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from jobscout.matching.terms import ExtractedProfile, profile_hash
+from jobscout.matching.terms import ExtractedProfile, names_level, profile_hash
 from jobscout.models import UserPreferences
 from jobscout.sources.regions import country_of, english_name, is_area
 
@@ -506,7 +506,9 @@ def title(c: Conversation) -> str:
     if not terms:
         return " ".join(c.paragraph.split()[:_TITLE_WORDS])[:_TITLE_LENGTH]
     level = _level(c)
-    words = ([level] if level is not None and level != "any" else []) + terms[0].split()
+    words = terms[0].split()
+    if level is not None and level != "any" and not any(names_level(word) for word in words):
+        words.insert(0, level)
     return " ".join(_capitalise(word) for word in words)
 
 
