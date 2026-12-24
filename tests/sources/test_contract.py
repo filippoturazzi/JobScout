@@ -22,6 +22,7 @@ from jobscout.config import Settings
 from jobscout.sources import jobspy_base
 from jobscout.sources.arbeitnow import BASE_URL as ARBEITNOW_URL
 from jobscout.sources.base import JobSource, RawJob, SearchQuery
+from jobscout.sources.github import API_URL as GITHUB_URL
 from jobscout.sources.himalayas import BASE_URL as HIMALAYAS_URL
 from jobscout.sources.registry import SOURCE_FACTORIES
 from jobscout.sources.remotive import BASE_URL as REMOTIVE_URL
@@ -39,6 +40,7 @@ class JobSpyFixture(NamedTuple):
 
 SOURCE_FIXTURES: dict[str, HttpFixture | JobSpyFixture] = {
     "arbeitnow": HttpFixture(ARBEITNOW_URL, "arbeitnow_sample.json"),
+    "github": HttpFixture(GITHUB_URL, "github_issues.json"),
     "himalayas": HttpFixture(HIMALAYAS_URL, "himalayas_search.json"),
     "remotive": HttpFixture(REMOTIVE_URL, "remotive_search.json"),
     "linkedin": JobSpyFixture("linkedin_sample.jsonl"),

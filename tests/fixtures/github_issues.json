@@ -1,0 +1,322 @@
+[
+  {
+    "number": 12509,
+    "title": "[São Paulo - Híbrido] Forward Deployed Engineer · Python & AI Agents na hsnlabs",
+    "html_url": "https://github.com/backend-br/vagas/issues/12509",
+    "state": "open",
+    "created_at": "2026-12-09T18:59:29Z",
+    "updated_at": "2026-12-19T15:20:26Z",
+    "author_association": "NONE",
+    "labels": [
+      {
+        "name": "PJ"
+      },
+      {
+        "name": "Pleno"
+      },
+      {
+        "name": "Python"
+      },
+      {
+        "name": "AWS"
+      },
+      {
+        "name": "Testes automatizados"
+      },
+      {
+        "name": "PostgreSQL"
+      },
+      {
+        "name": "SQL"
+      },
+      {
+        "name": "Docker"
+      },
+      {
+        "name": "Híbrido"
+      },
+      {
+        "name": "verificada"
+      },
+      {
+        "name": "FastAPI"
+      },
+      {
+        "name": "LangChain"
+      }
+    ],
+    "body": "### Sobre a empresa\n\nA hsnlabs é uma empresa de engenharia especializada em adoção e governança de Agentic AI, colocando agentes em produção sobre ERPs e bancos corporativos desde 2023.\n\n### Site da empresa\n\nhttps://hsnlabs.ai\n\n### Descrição da vaga\n\nBuscamos **Forward Deployed Engineer** para atuar em São Paulo na linha de frente técnica com nossos clientes corporativos parceiros via alocação PJ dedicada e entregas da hsnlabs, arquitetando e implantando agentes autônomos em produção sobre ERPs legados, filas assíncronas e bancos SQL corporativos.\n\n**Escopo da função:**\n- Arquitetar e implementar agentes em produção usando Python, LangGraph e servidores MCP privados.\n- Integrar modelos de linguagem com bancos relacionais, APIs corporativas e travas determinísticas de negócio.\n- Estruturar suítes de avaliação contínua e observabilidade antes e depois do go-live.\n\n### Requisitos\n"
+  },
+  {
+    "number": 12506,
+    "title": "[São Paulo, Brazil] Senior Backend Engineer (Kotlin): Real-Time Market Data, AI-Native - Scanz",
+    "html_url": "https://github.com/backend-br/vagas/issues/12506",
+    "state": "open",
+    "created_at": "2026-12-08T14:43:41Z",
+    "updated_at": "2026-12-23T20:01:29Z",
+    "author_association": "NONE",
+    "labels": [
+      {
+        "name": "Sênior"
+      },
+      {
+        "name": "Java"
+      },
+      {
+        "name": "Remoto"
+      },
+      {
+        "name": "AWS"
+      },
+      {
+        "name": "MongoDB"
+      },
+      {
+        "name": "PostgreSQL"
+      },
+      {
+        "name": "Docker"
+      },
+      {
+        "name": "Kubernetes"
+      },
+      {
+        "name": "Kotlin"
+      },
+      {
+        "name": "Contrato"
+      },
+      {
+        "name": "Event-Driven architecture"
+      },
+      {
+        "name": "verificada"
+      },
+      {
+        "name": "Spring"
+      },
+      {
+        "name": "Grafana"
+      },
+      {
+        "name": "Prometheus"
+      }
+    ],
+    "body": "### About the company\n\nScanz is a real-time stock scanner and trader analytics platform for active traders (day traders). Founded in 2004, it is used by 40,000+ traders to identify, plan and make their trades. We are a small, fully remote team across North America, South America, Europe and Australia. This hire joins the backend team and owns our real-time market data pipeline.\n\n### Company website\n\nhttps://scanz.com\n\n### Job description\n\n**Vaga para quem mora no Brasil.** Só aceitamos candidaturas de pessoas que residem no Brasil, de preferência em São Paulo ou região. Trabalho de casa, tempo integral, pagamento em USD como contractor (PJ), com sobreposição obrigatória das 9h às 15h de Nova York (11h às 17h em São Paulo; 10h às 16h durante o horário de verão dos EUA). Inglês necessário: o processo é em inglês.\n"
+  },
+  {
+    "number": 12481,
+    "title": "[Joinville/SC] Back-end ou Full Stack Developer (Node.js + React)",
+    "html_url": "https://github.com/backend-br/vagas/issues/12481",
+    "state": "open",
+    "created_at": "2026-10-23T20:20:43Z",
+    "updated_at": "2026-12-11T13:33:55Z",
+    "author_association": "NONE",
+    "labels": [
+      {
+        "name": "PJ"
+      },
+      {
+        "name": "Sênior"
+      },
+      {
+        "name": "Node.js"
+      },
+      {
+        "name": "AWS"
+      },
+      {
+        "name": "TypeScript"
+      },
+      {
+        "name": "Híbrido"
+      },
+      {
+        "name": "DDD"
+      },
+      {
+        "name": "verificada"
+      }
+    ],
+    "body": "### Sobre a empresa\n\nJoin our team of talented software engineers and be at the forefront of building innovative, AI-driven solutions. At LRA Ventures and Shipix, you'll have the opportunity to create groundbreaking products from scratch, tackling diverse challenges and making a significant impact across various industries. \n\nWe are dedicated to empowering businesses with intelligent tools that drive competitiveness, profitability, and sustainability. While our roots are in transforming the logistics sector, we are expanding our expertise to develop cutting-edge, AI-powered systems for a range of new projects. \n"
+  },
+  {
+    "number": 12462,
+    "title": "[Cidade do México, México] Software Engineer, Compilers, Runtimes and Toolchains, Early Career na Google",
+    "html_url": "https://github.com/backend-br/vagas/issues/12462",
+    "state": "open",
+    "created_at": "2026-10-14T20:49:12Z",
+    "updated_at": "2026-11-27T19:19:21Z",
+    "author_association": "NONE",
+    "labels": [
+      {
+        "name": "Python"
+      },
+      {
+        "name": "C++"
+      },
+      {
+        "name": "verificada"
+      },
+      {
+        "name": "formato-sugerido"
+      }
+    ],
+    "body": "## Descrição da vaga: \nEsta é uma vaga de um parceiro da plataforma Coodesh, ao candidatar-se você terá acesso as informações completas sobre a empresa e benefícios.\n\n\nFique atento ao redirecionamento que vai te levar para uma url [https://coodesh.com](https://coodesh.com/jobs/software-engineer-compilers-runtimes-and-toolchains-early-career-181721912?utm_source=github&utm_medium=backend-br-vagas&modal=open) para realizar a candidatura. 👋\n<p>In most instances, this position requires in-person interviews as part of the hiring process.</p><p>Please submit your resume in English - we can only consider applications submitted in this language.</p><p></p><p>Only applications of candidates with Mexican citizenship will be evaluated for this role in compliance with the provisions of Article 7 of the Federal Labor Law.</p><p></p><h3>Minimum qualifications:</h3><ul>"
+  },
+  {
+    "number": 12445,
+    "title": "[Remoto] Desenvolvedor Fullstack Pleno - Java & Angular - DB1",
+    "html_url": "https://github.com/backend-br/vagas/issues/12445",
+    "state": "open",
+    "created_at": "2026-10-13T19:54:17Z",
+    "updated_at": "2026-12-11T03:00:25Z",
+    "author_association": "NONE",
+    "labels": [
+      {
+        "name": "CLT"
+      },
+      {
+        "name": "Pleno"
+      },
+      {
+        "name": "Java"
+      },
+      {
+        "name": "Remoto"
+      },
+      {
+        "name": "AWS"
+      },
+      {
+        "name": "MongoDB"
+      },
+      {
+        "name": "PostgreSQL"
+      },
+      {
+        "name": "RabbitMQ"
+      },
+      {
+        "name": "Docker"
+      },
+      {
+        "name": "Kubernetes"
+      },
+      {
+        "name": "Apache Kafka"
+      },
+      {
+        "name": "CI/CD"
+      },
+      {
+        "name": "Microservices"
+      },
+      {
+        "name": "verificada"
+      },
+      {
+        "name": "formato-sugerido"
+      },
+      {
+        "name": "Redis"
+      },
+      {
+        "name": "Spring"
+      }
+    ],
+    "body": "<!-- Por favor, poste apenas vagas para backend. -->\n\n## Nossa empresa\n\nNa DB1, cada linha de código, teste ou insight é uma chance de criar impacto real. Somos movidos pela curiosidade e pelo desejo de transformar problemas complexos em soluções que simplificam a vida das pessoas. Gostamos de experimentar, aprender e inovar, e por isso esse é o lugar para colocar seu talento à prova.\n\nSe você combina inteligência com uma vontade incansável de aprender e evoluir, e tem uma postura resiliente moldado por superações, já carrega muito da essência DB1. Aqui, cada desafio é oportunidade de crescimento, cada erro é uma lição para voltar mais forte e cada vitória é combustível para seguir adiante com uma missão clara e valores sólidos que dão sentido a cada passo. Na DB1, superação não é exceção e sim parte da jornada.\n## Descrição da vaga\n"
+  },
+  {
+    "number": 12440,
+    "title": "[Remoto] Full-stack Engineer React.js • UX Design • Node.js (Strider)",
+    "html_url": "https://github.com/backend-br/vagas/issues/12440",
+    "state": "open",
+    "created_at": "2026-10-07T14:02:31Z",
+    "updated_at": "2026-12-23T16:59:34Z",
+    "author_association": "NONE",
+    "labels": [
+      {
+        "name": "Node.js"
+      },
+      {
+        "name": "Remoto"
+      },
+      {
+        "name": "verificada"
+      },
+      {
+        "name": "formato-sugerido"
+      }
+    ],
+    "body": "🌎 VAGA INTERNACIONAL | REMOTA | PAGAMENTO EM USD\n\n🚀 Full-stack Engineer\nReact.js • UX Design • Node.js\n\nSe você é profissional Full-stack e busca uma oportunidade internacional, essa pode ser uma excelente opção para o seu próximo passo!\n\n💰 USD 4.000 a 8.000/mês\n🌍 Remota | LATAM\n⏱️ Long-term | 40h/semana\n🇺🇸 Inglês: C1+\n💼 Experiência: 4+ anos\n\n🔎 Stack principal:\n• React.js\n• Node.js\n• UX Design\n• Desenvolvimento Full-stack\n\n👉 Aplique 👇🏼\nhttps://example.com/apply\n\n"
+  },
+  {
+    "number": 8580,
+    "title": "[Nova Lima, Brasil] Full Cycle Developer (Júnior) na Coodesh",
+    "html_url": "https://github.com/frontendbr/vagas/issues/8580",
+    "state": "open",
+    "created_at": "2026-12-04T13:33:46Z",
+    "updated_at": "2026-12-04T13:34:13Z",
+    "author_association": "NONE",
+    "labels": [
+      {
+        "name": "Júnior"
+      },
+      {
+        "name": "CLT"
+      },
+      {
+        "name": "Alocado"
+      }
+    ],
+    "body": "## Descrição da vaga: \nEsta é uma vaga de um parceiro da plataforma Coodesh, ao candidatar-se você terá acesso as informações completas sobre a empresa e benefícios.\n\n\nFique atento ao redirecionamento que vai te levar para uma url [https://coodesh.com](https://coodesh.com/jobs/full-cycle-developer-junior-192511247?utm_source=github&utm_medium=frontendbr-vagas&modal=open) para realizar a candidatura. 👋\nEstamos contratando: **Pessoa Desenvolvedora Full Cycle**\n\nQuer fazer parte de um time que está transformando a logística por meio da tecnologia? Se você é apaixonado(a) por desenvolvimento, gosta de desafios e quer participar da construção de soluções que geram impacto real no negócio, essa oportunidade pode ser para você!\n\n**O que você vai fazer no dia a dia:**\n"
+  },
+  {
+    "number": 8579,
+    "title": "CTO / Head de Tecnologia (Equity) na Belluarah",
+    "html_url": "https://github.com/frontendbr/vagas/issues/8579",
+    "state": "open",
+    "created_at": "2026-12-04T02:57:02Z",
+    "updated_at": "2026-12-04T02:57:31Z",
+    "author_association": "NONE",
+    "labels": [
+      {
+        "name": "PJ"
+      },
+      {
+        "name": "Remoto"
+      },
+      {
+        "name": "Especialista"
+      }
+    ],
+    "body": "## Nossa empresa\n\nA Belluarah Tecnologia e Serviços é uma fintech brasileira especializada em Pix parcelado sem cartão de crédito, desenvolvendo soluções financeiras digitais para consumidores e estabelecimentos comerciais.\n\nSite: https://belluarah.com\n\n## Descrição da vaga\n\nBuscamos uma liderança técnica com perfil empreendedor para integrar a estrutura societária da Belluarah.\n\nEntre as frentes de atuação da posição estão:\n\n- Evolução dos aplicativos e plataformas digitais;\n- Arquitetura e qualidade das interfaces;\n- Integração entre aplicações e APIs;\n- Segurança, desempenho e experiência do usuário;\n- Definição de padrões técnicos;\n- Liderança e estruturação da equipe de engenharia.\n\n## Local\n\n100% remoto — Brasil.\n\nSede administrativa: Barueri/SP.\n\n## Requisitos\n\n**Obrigatórios:**\n\n- Experiência sólida em engenharia e arquitetura de software;"
+  },
+  {
+    "number": 11027,
+    "title": "[PT-BR] - Regras para divulgação de vagas.",
+    "html_url": "https://github.com/backend-br/vagas/issues/11027",
+    "state": "open",
+    "created_at": "2023-07-08T14:07:46Z",
+    "updated_at": "2023-07-08T14:08:18Z",
+    "author_association": "MEMBER",
+    "labels": [],
+    "body": "Com o objetivo de manter a qualidade das vagas postadas, e respeitar as pessoas e empresas, não aceitaremos:\n\n- Vagas que não sejam de backend.\n- Várias vagas diferentes em uma mesma issue.\n- Vagas com informações fora do modelo de issues. O modelo é gerado automaticamente ao abrir uma nova issue.\n\n> Caso algum desses itens seja infringido, a moderação poderá alertar na issue, deletar a issue, ou até mesmo banir o usuário da organização sem aviso prévio.\n"
+  },
+  {
+    "number": 7263,
+    "title": "ATENÇÃO: Leia nossas regras",
+    "html_url": "https://github.com/frontendbr/vagas/issues/7263",
+    "state": "open",
+    "created_at": "2022-08-05T19:33:32Z",
+    "updated_at": "2024-12-31T15:30:38Z",
+    "author_association": "COLLABORATOR",
+    "labels": [
+      {
+        "name": "⚠️ Avisos"
+      }
+    ],
+    "body": "Com o objetivo de manter a qualidade das vagas postadas e respeitar todas as pessoas e empresas, **NÃO ACEITAMOS**:\n\n1. Vagas sem o nome da empresa.\n2. Vagas de terceiros que não informem o nome da empresa na qual o(a) candidato(a) irá trabalhar.\n3. Vagas com informações faltantes e/ou fora do [modelo da issue](./.github/ISSUE_TEMPLATE/adicionar-nova-vaga.md).\n\n❗️ **Caso algum desses itens seja infringido, a moderação poderá alertar na issue, DELETAR a issue ou até mesmo banir o usuário da organização sem aviso prévio.**\n\n_OBS.: Sabemos que é dificil controlar todas essas regras, portanto pedimos que nos ajudem e que tenham bom senso 😉_"
+  }
+]

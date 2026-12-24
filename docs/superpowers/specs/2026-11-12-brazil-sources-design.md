@@ -96,6 +96,16 @@ run needs about 2 requests per repo.
   `pipeline.filters` accepts it for a user whose regions include Brazil. A location that names
   another country (`Cidade do México, México`) gets no record and is filtered as usual.
 
+### 3.5 Changed while building (2026-12-24)
+- One rules issue (`frontendbr/vagas#7263`) carries a notices label, so housekeeping labels do
+  not count as labels in the skip rule.
+- `company` is read first after a final `na`/`no`/`at`, now the most common form. Trailing
+  parentheses count only when they hold one word that is not a label, since they often list
+  the stack (`(Node.js + React)`).
+- A bracket that says hybrid or on-site outranks a `Remoto` label, and a work mode found only
+  in the labels is added to `location`, where the filters read it.
+- `jooble` (§4) is not built yet: `SOURCES` gained only `github`.
+
 ## 4. Source `jooble`
 
 ### 4.1 Verified behaviour (live, 2026-11-12)
