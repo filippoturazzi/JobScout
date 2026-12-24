@@ -4,7 +4,17 @@ import re
 import unicodedata
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+    UploadFile,
+)
 from langchain_core.language_models import BaseChatModel
 from sqlmodel import Session, col, desc, select
 
@@ -16,11 +26,13 @@ from jobscout.api.schemas import (
     MatchList,
     ReadingRead,
     RefinementCreate,
+    ResumeText,
     RunRead,
     SearchCreate,
     SearchListItem,
     SearchRead,
     SearchRename,
+    SearchResume,
     SearchStarted,
     SearchStopping,
     UnscoredRead,
@@ -32,6 +44,7 @@ from jobscout.pipeline import conversation as conv
 from jobscout.pipeline import searches as svc
 from jobscout.pipeline.conversation import Answer, Question, QuestionId
 from jobscout.pipeline.filters import work_mode_of
+from jobscout.pipeline.resume_file import MAX_UPLOAD_BYTES, ResumeError
 from jobscout.pipeline.run import count_waiting, export_matches, list_matches, list_unscored
 from jobscout.pipeline.spreadsheet import search_workbook
 from jobscout.scheduler import JobScoutScheduler, SearchBusyError
@@ -81,6 +94,11 @@ def _read(session: Session, search: Search) -> SearchRead:
         created_at=search.created_at,
         last_used_at=search.last_used_at,
         paragraph=c.paragraph,
+        resume=SearchResume(
+            filename=c.resume.filename, roles=[role.name for role in c.resume.roles]
+        )
+        if c.resume is not None
+        else None,
         refinements=c.refinements,
         reading=ReadingRead.model_validate(c.reading) if c.reading is not None else None,
         reading_error=c.reading_error,
@@ -131,6 +149,45 @@ def create_search(
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return _read(session, search)
+
+
+@router.post("/from-resume", status_code=201, response_model=SearchRead)
+def create_search_from_resume(
+    file: Annotated[UploadFile, File()],
+    session: Annotated[Session, Depends(get_session)],
+    user: Annotated[User, Depends(get_current_user)],
+    user_id: Annotated[int, Depends(get_current_user_id)],
+    chat: Annotated[BaseChatModel, Depends(get_chat_model)],
+    text: Annotated[str, Form()] = "",
+) -> SearchRead:
+    """A new search from a résumé file and optional text. Contact details are removed before the
+    model reads it, and the file is not kept."""
+    if file.size is not None and file.size > MAX_UPLOAD_BYTES:
+        raise ResumeError("too_large")
+    search = svc.create_search_from_resume(
+        session,
+        get_settings(),
+        user_id,
+        file.file.read(MAX_UPLOAD_BYTES + 1),
+        file.filename or "",
+        text,
+        chat,
+        user.locale,
+    )
+    return _read(session, search)
+
+
+@router.get("/{search_id}/resume", response_model=ResumeText)
+def read_resume_text(
+    search_id: int,
+    session: Annotated[Session, Depends(get_session)],
+    user_id: Annotated[int, Depends(get_current_user_id)],
+) -> ResumeText:
+    """The résumé's text as it was sent to the model."""
+    c = svc.conversation_of(svc.get_search(session, user_id, search_id))
+    if c.resume is None:
+        raise HTTPException(status_code=404, detail="This search has no résumé.")
+    return ResumeText(filename=c.resume.filename, text=c.resume.text)
 
 
 @router.get("/{search_id}", response_model=SearchRead)
@@ -291,22 +348,24 @@ def refine_search(
     search_id: int,
     payload: RefinementCreate,
     session: Annotated[Session, Depends(get_session)],
+    user: Annotated[User, Depends(get_current_user)],
     user_id: Annotated[int, Depends(get_current_user_id)],
     chat: Annotated[BaseChatModel, Depends(get_chat_model)],
 ) -> SearchRead:
     """Add text and read it all again. Never runs the search: after the first search, the page
     runs it next (stopping one in flight first)."""
-    return _read(session, svc.refine(session, user_id, search_id, payload.text, chat))
+    return _read(session, svc.refine(session, user_id, search_id, payload.text, chat, user.locale))
 
 
 @router.post("/{search_id}/reread", response_model=SearchRead)
 def reread_search(
     search_id: int,
     session: Annotated[Session, Depends(get_session)],
+    user: Annotated[User, Depends(get_current_user)],
     user_id: Annotated[int, Depends(get_current_user_id)],
     chat: Annotated[BaseChatModel, Depends(get_chat_model)],
 ) -> SearchRead:
-    return _read(session, svc.reread(session, user_id, search_id, chat))
+    return _read(session, svc.reread(session, user_id, search_id, chat, user.locale))
 
 
 @router.post("/{search_id}/run", status_code=202, response_model=SearchStarted)

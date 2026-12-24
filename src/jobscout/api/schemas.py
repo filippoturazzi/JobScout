@@ -130,12 +130,25 @@ class RefinementCreate(BaseModel):
     text: str = Field(min_length=1)
 
 
+class SearchResume(BaseModel):
+    filename: str
+    roles: list[str]
+
+
+class ResumeText(BaseModel):
+    """What was kept of the résumé, and sent to the provider: its text, without contacts."""
+
+    filename: str
+    text: str
+
+
 class SearchRead(BaseModel):
     id: int
     title: str
     created_at: datetime
     last_used_at: datetime
     paragraph: str
+    resume: SearchResume | None
     refinements: list[str]
     reading: ReadingRead | None
     reading_error: str | None

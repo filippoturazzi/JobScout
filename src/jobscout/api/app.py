@@ -21,6 +21,7 @@ from jobscout.db import DatabaseNeedsUpgradeError, get_engine, init_db
 from jobscout.logs import configure_logging
 from jobscout.matching.llm import MissingProviderError
 from jobscout.pipeline.conversation import InvalidAnswerError, QuestionsPendingError
+from jobscout.pipeline.resume_file import ResumeError
 from jobscout.pipeline.searches import SearchNotFoundError
 from jobscout.pipeline.users import get_or_create_default_user
 from jobscout.scheduler import JobScoutScheduler, SearchBusyError
@@ -74,6 +75,11 @@ def _add_error_handlers(application: FastAPI) -> None:
     @application.exception_handler(QuestionsPendingError)
     def _pending(_: Request, exc: Exception) -> JSONResponse:
         return refuse(409, exc, "questions_pending")
+
+    @application.exception_handler(ResumeError)
+    def _resume(_: Request, exc: Exception) -> JSONResponse:
+        assert isinstance(exc, ResumeError)
+        return refuse(422, exc, f"resume_{exc.code}")
 
     @application.exception_handler(InvalidAnswerError)
     def _invalid(_: Request, exc: Exception) -> JSONResponse:
