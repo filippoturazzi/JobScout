@@ -23,6 +23,7 @@ MAX_XML_BYTES = 20 * 1024 * 1024
 MAX_CHARS = 20_000
 MIN_CHARS = 200  # less than this is what a scanned page gives
 _MAX_PAGES = 30
+_MAX_NAMES = 5
 _OLE = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
 
 ResumeErrorCode = Literal[
@@ -257,34 +258,67 @@ _NOT_A_NAME = re.compile(
 )
 
 
-def _name(text: str) -> str | None:
-    """The person's name, when the first line that is not a title or a heading looks like one."""
-    for line in [line for line in text.split("\n") if line.strip()][:3]:
-        candidate = _NAME_LABEL.sub("", re.split(r"[|•,–]| - ", line)[0].strip()).strip()
-        words = candidate.split()
-        if (
-            2 <= len(words) <= 5
-            and not _NOT_A_NAME.search(candidate)
-            and all(
-                re.fullmatch(r"[^\W\d_][^\W\d_'’.\-]*(?:[\-'’][^\W\d_]+)*\.?", w) for w in words
-            )
-            and all(w[0].isupper() or w.lower() in _PARTICLES for w in words)
-        ):
-            return candidate
+def _name_in(line: str) -> str | None:
+    """The part of ``line`` that looks like a person's name, if any."""
+    candidate = _NAME_LABEL.sub("", re.split(r"[|•,–—]| - ", line)[0].strip()).strip()
+    words = candidate.split()
+    if (
+        2 <= len(words) <= 5
+        and not _NOT_A_NAME.search(candidate)
+        and all(re.fullmatch(r"[^\W\d_][^\W\d_'’.\-]*(?:[\-'’][^\W\d_]+)*\.?", w) for w in words)
+        and all(w[0].isupper() or w.lower() in _PARTICLES for w in words)
+    ):
+        return candidate
+    return None
+
+
+def _top_name(lines: list[str]) -> str | None:
+    """The name in the first line, or right below a "Curriculum Vitae"."""
+    for line in lines[:3]:
+        name = _name_in(line)
+        if name is not None:
+            return name
         if not re.search(r"(?i)\b(?:curr[ií]cul|r[eé]sum[eé]|cv\b)", line):
             return None
     return None
 
 
-def remove_contacts(text: str) -> str:
+def _plain_letters(text: str) -> str:
+    decomposed = unicodedata.normalize("NFKD", text.lower())
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+
+
+# What usually spells the person's name: the e-mail's user and the profile's address.
+_HANDLES = re.compile(
+    r"(?i)(?<![\w.+\-])([\w.+\-]+)@|\b(?:linkedin\.com/in|github\.com|gitlab\.com)/([\w.\-%]+)"
+)
+
+
+def _names(original: str, cleaned: list[str], filename: str) -> list[str]:
+    """The names to remove. In a two-column page the name may come after the side column, so
+    any line that looks like one counts when the contacts or the file name spell part of it."""
+    lines = [line for line in cleaned if line.strip()]
+    top = _top_name(lines)
+    clues = [filename, *(user or handle for user, handle in _HANDLES.findall(original))]
+    spelled = _plain_letters(" ".join(clues))
+    names = [top] if top is not None else []
+    for line in lines:
+        name = _name_in(line)
+        if name is not None and any(
+            len(word) >= 4 and word in spelled for word in _plain_letters(name).split()
+        ):
+            names.append(name)
+    return list(dict.fromkeys(names))[:_MAX_NAMES]
+
+
+def remove_contacts(text: str, filename: str = "") -> str:
     """``text`` without the contact details and the name that could be recognised."""
     cleaned = text
     for pattern in _CONTACTS:
         cleaned = pattern.sub("", cleaned)
     for pattern in _PHONES:
         cleaned = pattern.sub(_phone, cleaned)
-    name = _name("\n".join(_kept(text, cleaned)))
-    if name is not None:
+    for name in _names(text, _kept(text, cleaned), filename):
         spelled = r"[ \t]+".join(re.escape(word) for word in name.split())
         cleaned = re.sub(
             rf"(?i)(?:\b(?:nome|name)[ \t]*:[ \t]*)?(?<!\w){spelled}(?!\w)", "", cleaned
@@ -306,4 +340,4 @@ def _kept(before: str, after: str) -> list[str]:
 
 def clean_resume(data: bytes, filename: str) -> str:
     """The text of a résumé file, without contacts, at most ``MAX_CHARS`` long."""
-    return remove_contacts(extract_text(data, filename)[: MAX_CHARS * 2])[:MAX_CHARS]
+    return remove_contacts(extract_text(data, filename)[: MAX_CHARS * 2], filename)[:MAX_CHARS]

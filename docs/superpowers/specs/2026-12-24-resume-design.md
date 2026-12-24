@@ -87,15 +87,16 @@ Julius:  level → work mode → place → the usual summary → search
 - `remove_contacts(text) -> str`, by pattern: e-mails, phones, CPF, labelled RG and dates of birth, CEP,
   links, and lines that are a street address or start with a label such as "Endereço" or "Address". The
   name is taken from the first line when it looks like one (two to five capitalised words, no digit, not
-  a role or a section heading) and removed everywhere. Year ranges ("2019–2023") must survive.
+  a role or a section heading) and removed everywhere. In a two-column page it comes later: a line that looks
+  like a name also counts when the e-mail, the profile link or the file name spells part of it. Year ranges ("2019–2023") must survive.
 
 ### 7.2 `matching/resume.py`: the reading
 - `read_resume(text, chat, locale) -> ResumeReading`, structured output:
   - `summary`: 100–180 words on experience, projects, education, languages and years, in the page's
     language. Never a name, a contact or an employer's address.
   - `skills`: up to 12 that the résumé shows, most relevant first.
-  - `roles`: up to 4, each `{name, terms}`; the name has at most 3 words, and `terms` holds 1–4 search
-    keywords. They cover the closest next steps, not only the last job title.
+  - `roles`: up to 4, each `{name, terms}`; the name has at most 3 words, and `terms` holds 1–4 other
+    titles for the same role, never a skill alone. They cover the closest next steps, not only the last job title.
 - `remove_contacts` runs over the summary too, in case the model repeats something.
 
 ### 7.3 `pipeline/conversation.py`

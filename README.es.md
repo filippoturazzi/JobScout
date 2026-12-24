@@ -17,6 +17,9 @@ tu propia clave.
 
 - **Lee un párrafo y pregunta el resto.** El nivel, la modalidad, el lugar y las habilidades salen de tu
   texto; unas preguntas cortas resuelven lo que falte.
+- **O empieza por tu currículum.** Adjunta un archivo PDF, Word, ODT, RTF o de texto y elige el empleo
+  que buscas. Los datos de contacto se eliminan en tu ordenador antes de que la IA lo lea, y el archivo no
+  se guarda.
 - **Busca en cinco fuentes**: Himalayas, Remotive, LinkedIn, Indeed y repositorios brasileños de empleo
   en GitHub.
 - **Explica cada puntuación**: de 0 a 100, con el motivo, las habilidades que coinciden, las que faltan y

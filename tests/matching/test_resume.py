@@ -27,7 +27,7 @@ def _reading(**kw) -> ResumeReading:
     fields = {
         "summary": "Support analyst, 4 years, moving to data.",
         "skills": ["SQL", "Power BI"],
-        "roles": [ResumeRole(name="Data Analyst", terms=["data analyst", "sql"])],
+        "roles": [ResumeRole(name="Data Analyst", terms=["data analyst", "bi analyst"])],
     }
     return ResumeReading(**{**fields, **kw})
 
@@ -87,3 +87,9 @@ def test_a_comma_in_a_role_name_cannot_split_it_later():
 def test_a_reading_with_no_summary_is_a_failure():
     with pytest.raises(ValueError, match="summary"):
         read_resume("a résumé", CountingChatModel(results=[_reading(summary="  ")]), "en")
+
+
+def test_a_skill_is_not_a_search_term():
+    roles = [ResumeRole(name="Data Analyst", terms=["sql", "bi analyst", "Power BI"])]
+    chat = CountingChatModel(results=[_reading(roles=roles)])
+    assert read_resume("a résumé", chat, "en").roles[0].terms == ["bi analyst"]

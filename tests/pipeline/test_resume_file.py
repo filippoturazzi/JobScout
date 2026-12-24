@@ -219,3 +219,25 @@ def test_a_hostile_text_does_not_stall_the_removal(piece):
     started = time.perf_counter()
     remove_contacts((piece * 40_000)[:40_000])
     assert time.perf_counter() - started < 5  # it took minutes when patterns were unbounded
+
+
+SIDEBAR = "Contato\n{contact}\nHabilidades\nPower BI\nMárcia Vilela Antunes\nAnalista em Dados"
+
+
+@pytest.mark.parametrize(
+    ("contact", "filename"),
+    [
+        ("marcia.vilela@example.com", "cv.pdf"),
+        ("linkedin.com/in/marcia-vilela-ti", "cv.pdf"),
+        ("mvilela@example.com", "cv.pdf"),
+        ("(41) 99876-5432", "Curriculo_Marcia_2026.pdf"),
+    ],
+)
+def test_a_name_below_a_side_column_is_found_by_the_contacts(contact, filename):
+    text = remove_contacts(SIDEBAR.format(contact=contact), filename)
+    assert text == "Contato\nHabilidades\nPower BI\nAnalista em Dados"
+
+
+def test_a_line_that_only_resembles_the_file_name_or_the_handle_stays():
+    text = "Resumo\nMercado Aurora\nPython Django\ngithub.com/pythondev"
+    assert remove_contacts(text, "cv-python.pdf") == "Resumo\nMercado Aurora\nPython Django"

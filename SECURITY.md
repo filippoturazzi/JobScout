@@ -16,6 +16,10 @@ Fixes go to the latest release only.
 - **Your keys stay in `.env`**, which Git ignores. The API never returns them.
 - **Your profile text goes to the providers you configure**, for the LLM and the embeddings. Search
   terms go to the job boards.
+- **A résumé is cleaned before it is sent.** E-mails, phones, documents and links are removed on your
+  machine by pattern; names and addresses only when they are recognised, so one may slip through. Click the
+  file in the conversation to read what was sent. The database keeps that text and the file's name, never
+  the file; deleting the search deletes both.
 - **Your browser loads company logos** from the job boards' servers. When a posting has none but names
   the company's site, it asks Google's icon service for that site's icon. The page's fonts come from
   Google Fonts.

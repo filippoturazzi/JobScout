@@ -28,13 +28,18 @@ Rules:
 - roles: up to {MAX_ROLES} job titles the candidate could apply to next, best fit first. Think of
   where the projects and studies point, not only of the last job title.
   - name: the title as job boards write it, at most {MAX_TERM_WORDS} words, with no level.
-  - terms: 1 to {MAX_ROLE_TERMS} job-board search keywords for it, 1 to {MAX_TERM_WORDS} words each.
+  - terms: 1 to {MAX_ROLE_TERMS} other job titles a board may use for this same role, 1 to
+    {MAX_TERM_WORDS} words each. When the résumé is not in English, give titles in its language
+    and in English ("analista de dados", "data analyst"). Always titles: a skill or a tool alone
+    ("SQL", "dashboard") would bring unrelated jobs.
 - Use only what the résumé states. Never invent skills or experience."""
 
 
 class ResumeRole(BaseModel):
     name: str = Field(description="A job title, without a level.")
-    terms: list[str] = Field(default_factory=list, description="Search keywords for this title.")
+    terms: list[str] = Field(
+        default_factory=list, description="Other job titles for the same role."
+    )
 
 
 class ResumeReading(BaseModel):
@@ -71,10 +76,12 @@ def read_resume(text: str, llm: BaseChatModel, locale: str) -> ResumeReading:
     summary = raw.summary.strip()
     if not summary:
         raise ValueError("The model returned no summary of the résumé.")
+    skills = {skill.lower() for skill in _short(raw.skills, len(raw.skills))}
     roles: dict[str, ResumeRole] = {}
     for role in raw.roles:
         for name in _short([role.name], 1, MAX_TERM_WORDS):
-            terms = _short(role.terms, MAX_ROLE_TERMS, MAX_TERM_WORDS)
+            titles = [term for term in role.terms if term.strip().lower() not in skills]
+            terms = _short(titles, MAX_ROLE_TERMS, MAX_TERM_WORDS)
             roles.setdefault(name.lower(), ResumeRole(name=name, terms=terms))
     return ResumeReading(
         summary=summary,

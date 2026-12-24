@@ -10,6 +10,8 @@ login: see [self-hosting](self-hosting.md) before exposing it.
 | PUT    | `/me/locale` | `{"locale": "en" \| "pt-BR"}` |
 | GET    | `/searches` | Your searches, most recently used first |
 | POST   | `/searches` | `{"paragraph": ...}`: a new search, read once; the answer carries the first question |
+| POST   | `/searches/from-resume` | Multipart `file` (PDF, `.docx`, `.odt`, `.rtf`, `.txt`, `.md`, up to 5 MB) and optional `text`: a new search from a résumé. A file it cannot use is a 422 with `code: "resume_..."` |
+| GET    | `/searches/{id}/resume` | The résumé's text as the model received it, without contact details |
 | GET    | `/searches/{id}` | The search and its conversation |
 | PATCH  | `/searches/{id}` | `{"title": ...}`: rename it; your title is kept through later changes |
 | DELETE | `/searches/{id}` | Remove it with its matches; the jobs stay |
