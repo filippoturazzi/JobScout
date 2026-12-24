@@ -13,3 +13,10 @@ htmlcov/
 
 # Brainstorming / SDD scratch state
 .superpowers/
+
+# Local database backups (`jobscout upgrade-db` writes <file>.bak-<timestamp>)
+*.db.bak*
+
+# Agent worktrees and local settings
+.claude/worktrees/
+.claude/settings.local.json
