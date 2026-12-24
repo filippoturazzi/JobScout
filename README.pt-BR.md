@@ -24,7 +24,7 @@ na sua máquina, com a sua própria chave de IA.
 - **Gasta pouco com IA.** Embeddings descartam as vagas fracas antes de chamar o LLM, e cada busca tem
   um limite fixo.
 - **Funciona com o modelo que você tem**: Groq, DeepSeek, Google, OpenAI, Anthropic ou Ollama local.
-- **Organiza**: salve, marque como aplicada, descarte, refine a busca e exporte em CSV.
+- **Organiza**: salve, marque como aplicada, descarte, refine a busca e exporte para o Excel.
 - **Interface em português e inglês**, com tema claro e escuro.
 
 | Descreva | Compare |

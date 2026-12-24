@@ -24,7 +24,7 @@ tu propia clave.
 - **Gasta poco en IA.** Los embeddings descartan las ofertas débiles antes de llamar al LLM, y cada
   búsqueda tiene un límite fijo.
 - **Funciona con el modelo que tengas**: Groq, DeepSeek, Google, OpenAI, Anthropic u Ollama en local.
-- **Lleva el control**: guarda, marca como solicitada, descarta, refina la búsqueda y expórtala en CSV.
+- **Lleva el control**: guarda, marca como solicitada, descarta, refina la búsqueda y expórtala a Excel.
 - **Interfaz en inglés y portugués**, con tema claro y oscuro.
 
 | Describe | Compara |

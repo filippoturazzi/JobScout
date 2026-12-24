@@ -11,7 +11,7 @@
   "search_running": "Running",
   "conversation_actions": "Search actions",
   "rename": "Rename",
-  "export_csv": "Export CSV",
+  "export_excel": "Export to Excel",
   "rename_failed": "Could not rename this search. Try again.",
   "delete_failed": "Could not delete this search. Try again.",
   "search_busy": "Another search is running.",

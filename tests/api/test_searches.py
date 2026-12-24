@@ -519,6 +519,8 @@ def test_export_a_search_as_csv(client, session):
     import csv
     import io
 
+    from openpyxl import load_workbook
+
     from jobscout.models import Job, Match
     from jobscout.pipeline.users import get_or_create_default_user
     from tests.helpers import make_search
@@ -566,6 +568,14 @@ def test_export_a_search_as_csv(client, session):
     assert by_title["Data Engineer"]["status"] == "saved"
     assert by_title["ML Engineer"]["matched_skills"] == "Python; SQL"
     assert client.get("/searches/999/export.csv").status_code == 404
+
+    client.put("/me/locale", json={"locale": "pt-BR"})
+    workbook = client.get(f"/searches/{search.id}/export.xlsx")
+    assert workbook.status_code == 200
+    assert 'filename="jobscout-dados-remoto.xlsx"' in workbook.headers["content-disposition"]
+    sheet = load_workbook(io.BytesIO(workbook.content)).active
+    assert [row[1].value for row in sheet.rows] == ["Vaga", "ML Engineer", "Data Engineer"]
+    assert client.get("/searches/999/export.xlsx").status_code == 404
 
 
 def test_stop_asks_the_running_search_to_stop(client, chat, fake_scheduler):

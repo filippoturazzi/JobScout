@@ -22,7 +22,7 @@ It runs on your machine, with your own key.
 - **Keeps the LLM bill small.** Embeddings discard weak candidates before any LLM call, and each
   run has a hard cap.
 - **Works with the model you have**: Groq, DeepSeek, Google, OpenAI, Anthropic or a local Ollama.
-- **Keeps track**: save, apply, dismiss, refine a search, export it as CSV.
+- **Keeps track**: save, apply, dismiss, refine a search, export it to Excel.
 - **English and Portuguese** interface, dark and light.
 
 | Describe | Compare |

@@ -28,6 +28,11 @@ function httpsUrl(url) {
   }
 }
 
+// The icon service answers a 16 px globe for a site with no icon (pipeline/logos.py).
+function isPlaceholder(img) {
+  return img.naturalWidth > 0 && img.naturalWidth <= 16;
+}
+
 // The company's square: its initial, with the board's logo over it once the logo loads. A logo
 // that fails to load hides itself, so the initial is what is left. Decorative: the company's
 // name is always written next to it. No referrer, so the board's CDN never sees our page.
@@ -40,7 +45,7 @@ export function companyLogo(job, extraClass) {
         loading: "lazy",
         decoding: "async",
         referrerpolicy: "no-referrer",
-        onload: () => img.setAttribute("data-loaded", ""),
+        onload: () => img.setAttribute(isPlaceholder(img) ? "hidden" : "data-loaded", ""),
         onerror: () => img.setAttribute("hidden", ""),
         src,
       })
