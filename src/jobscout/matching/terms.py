@@ -138,6 +138,11 @@ def _level(value: str) -> str:
     return _LEVELS.get(_fold(value), value.lower())
 
 
+def names_level(word: str) -> bool:
+    """True for a word that is a level by itself ("junior", "estágio", "pleno")."""
+    return _fold(word) in _LEVELS
+
+
 def _dedupe(values: list[str]) -> list[str]:
     seen: set[str] = set()
     result: list[str] = []
