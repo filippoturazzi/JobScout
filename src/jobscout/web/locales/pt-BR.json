@@ -42,6 +42,7 @@
   "sources_note": "Ligue ou desligue fontes com SOURCES no .env.",
   "source_himalayas": "Vagas remotas no mundo todo",
   "source_remotive": "Vagas remotas no mundo todo",
+  "source_github": "Repositórios de vagas tech do Brasil no GitHub",
   "source_linkedin": "Busca por país, mais lenta",
   "source_indeed": "Busca por país",
   "source_arbeitnow": "Vagas na Alemanha, sem busca",

@@ -106,3 +106,24 @@ def fold(text: str) -> str:
     decomposed = unicodedata.normalize("NFKD", text)
     stripped = "".join(c for c in decomposed if not unicodedata.combining(c))
     return " ".join(stripped.casefold().split())
+
+
+_MARKDOWN_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"!\[([^\]]*)\]\([^)]*\)"), r"\1"),  # images
+    (re.compile(r"\[([^\]]+)\]\([^)]*\)"), r"\1"),  # links keep their text
+    (re.compile(r"<(https?://[^\s>]+)>"), r"\1"),  # autolinks, which would read as tags
+    (re.compile(r"^\s*(?:```|~~~).*$", re.MULTILINE), ""),  # fences, not the code inside
+    (re.compile(r"^\s*(?:[-*_]\s*){3,}$", re.MULTILINE), ""),  # horizontal rules
+    (re.compile(r"^\s*(?:#{1,6}|>|[-*+])\s+(?:\[[ xX]\]\s+)?", re.MULTILINE), ""),
+    (re.compile(r"(\*\*|__|~~)(?=\S)(.+?)(?<=\S)\1"), r"\2"),
+    (re.compile(r"(?<![\w*])([*_])(?=\S)([^*_\n]+?)(?<=\S)\1(?![\w*])"), r"\2"),
+    (re.compile(r"`([^`\n]+)`"), r"\1"),
+)
+
+
+def markdown_to_text(value: str) -> str:
+    """Markdown, with or without HTML in it, as plain text on one line."""
+    value = value.replace("\r\n", "\n")
+    for pattern, replacement in _MARKDOWN_RULES:
+        value = pattern.sub(replacement, value)
+    return html_to_text(value)
